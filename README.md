@@ -24,23 +24,25 @@ pnpm preview
 ## Supabase-Datenbank einrichten
 
 1. Erstelle unter [supabase.com](https://supabase.com) ein Projekt und notiere dir die Projekt-URL sowie den **Publishable key**. Diese Informationen findest du in den Projekteinstellungen unter **API Keys**.
-2. Öffne im Supabase-Projekt **SQL Editor → New query**. Kopiere den Inhalt aus [`supabase/setup.sql`](supabase/setup.sql) hinein und klicke **Run**. Damit entstehen die Tabelle für den gemeinsamen App-Stand, die Mitgliedschaftstabelle und Zugriffsschutz (RLS).
-3. Lege in **Authentication → Users** die Konten für dich und die Mitnutzer an. Verwende für die App jeweils diese E-Mail-Adressen und Passwörter.
-4. Kopiere bei jedem erstellten Konto die User-ID. Führe im SQL Editor Folgendes aus und ersetze die UUIDs:
+2. Bei einem bestehenden Projekt öffne **SQL Editor → New query**, kopiere zuerst [`supabase/setup.sql`](supabase/setup.sql) hinein und führe danach [`supabase/migrations/20261130_households.sql`](supabase/migrations/20261130_households.sql) aus. Die Migration übernimmt den bisherigen gemeinsamen Stand in den Haushalt von `alida.budde@gmail.com`, erzeugt die Haushaltstabellen und sperrt die alte globale Tabelle.
+3. In **Authentication → Providers → Email** aktiviere **Allow new users to sign up**. Deaktiviere **Confirm email**, wenn Personen nach dem Einladungslink unmittelbar angemeldet sein sollen. Ist die Bestätigung aktiviert, zeigt die App stattdessen einen Hinweis zum Bestätigen der E-Mail und der erste Login erfolgt danach.
+4. Öffne **Authentication → URL Configuration**. Trage die spätere Pages-Adresse als Site URL und Redirect URL ein, zum Beispiel `https://BENUTZER.github.io/REPOSITORY/`; lokal zusätzlich `http://localhost:5173/**`. Die App verwendet für GitHub Pages robuste Query-Links: `?code=XYZ` für neue Konten und `?join=XYZ` für bestehende Konten. Pfade wie `/signup` benötigen bei statischem Hosting zusätzlich eine SPA-Fallback-Konfiguration.
+5. Erzeuge im SQL Editor den ersten Code für ein neues, eigenes Konto:
 
    ```sql
-   insert into public.app_members (user_id)
-   values
-     ('UUID-DES-ERSTEN-USERS'),
-     ('UUID-DES-ZWEITEN-USERS')
-   on conflict (user_id) do nothing;
+   insert into public.invite_codes default values returning code;
    ```
 
-   Damit dürfen nur diese ausdrücklich eingetragenen Nutzer den gemeinsamen Plan lesen und ändern. Erstelle keine offenen Registrierungen für diesen privaten Haushalt.
+   Hänge den zurückgegebenen Code an die veröffentlichte App-Adresse an, zum Beispiel `https://BENUTZER.github.io/REPOSITORY/?code=XYZ`.
 
-5. Öffne in Supabase **Authentication → URL Configuration**. Trage als Site URL die spätere Pages-Adresse ein, zum Beispiel `https://BENUTZER.github.io/REPOSITORY/`. Füge dieselbe URL unter **Redirect URLs** hinzu. Wenn du die lokale Vorschau verwendest, füge zusätzlich `http://localhost:5173/**` als Redirect URL hinzu.
+Danach wird jede Person nur noch über einen Einladungscode registriert. Jede Registrierung ohne Haushaltsbezug erhält einen eigenen Haushalt. Über „Partner einladen“ kann ein bestehender Haushalt geteilt werden; alle Mitglieder sehen und bearbeiten dann dieselben Daten. Supabase-URL und Publishable key sind Client-Konfiguration; **Service-Role-Keys dürfen niemals in diese App oder GitHub Pages**.
 
-Die App speichert den kompletten gemeinsamen App-Stand in einer JSONB-Datenbankzeile. Änderungen werden automatisch gespeichert und über Supabase Realtime an andere geöffnete Geräte übertragen. Es gibt weiterhin einen Browser-Cache als lokale Kopie. Supabase-URL und Publishable key sind Client-Konfiguration; **Service-Role-Keys dürfen niemals in diese App oder GitHub Pages**.
+### Haushalte testen
+
+1. Erzeuge mit `insert into public.invite_codes default values returning code;` einen Code, öffne den daraus erzeugten `?code=`-Link und registriere Nutzer A. Lege für A ein Rezept an.
+2. Melde dich als A an, öffne das Kontomenü und wähle **Partner einladen**. Öffne den Link für ein neues Konto mit Nutzer B. Nach der Registrierung muss B das Rezept von A sehen.
+3. Erzeuge im SQL Editor einen weiteren Code ohne `household_id`, registriere Nutzer C damit und prüfe, dass C weder Rezepte noch Wochenplan von A und B sieht.
+4. Starte die App nach der Anmeldung neu. Die Sitzung bleibt erhalten und die jeweilige Haushaltsansicht wird direkt geladen.
 
 Rezeptfotos werden im Supabase-Storage-Bucket `recipe-images` abgelegt. Das Setup begrenzt Uploads auf 8 MB und erlaubt nur Bilddateien. Der Bucket ist öffentlich, damit die Bilder auf allen Geräten ohne ablaufende Links angezeigt werden können; lade deshalb keine privaten oder sensiblen Fotos hoch. Wenn du den Bucket noch nicht eingerichtet hast, führe `supabase/setup.sql` erneut im SQL Editor aus.
 
@@ -66,7 +68,7 @@ Der Workflow ermittelt den Repository-Namen automatisch als Vite-Basispfad. Eine
 - `src/App.tsx` — React-Oberfläche, Anmeldung, Daten laden und speichern
 - `src/supabase.ts` — Supabase-Client
 - `src/styles.css` — App-Stile
-- `supabase/setup.sql` — Tabellen, Mitgliedschaft und RLS-Regeln
+- `supabase/migrations/20261130_households.sql` — Haushalte, Einladungen, RLS und Übernahme der bisherigen Daten
 - `.github/workflows/deploy.yml` — GitHub-Pages-Build und Veröffentlichung
 
-Ohne Supabase-Konfiguration startet die App weiterhin im lokalen Browser-Speichermodus. Für gemeinsame Speicherung müssen Supabase-Projekt, Mitgliedschaften und die beiden GitHub-Variablen eingerichtet sein.
+Ohne Supabase-Konfiguration startet die App weiterhin im lokalen Browser-Speichermodus. Für Synchronisierung müssen Supabase-Projekt, Haushaltsmigration und die beiden GitHub-Variablen eingerichtet sein.

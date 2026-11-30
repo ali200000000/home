@@ -4,12 +4,18 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const supabase = url && publishableKey
-  ? createClient(url, publishableKey)
+  ? createClient(url, publishableKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  })
   : null;
 
 export type SharedAppData = {
   recipes: unknown[];
-  plans: Record<string, number[]>;
+  plans: Record<string, string[]>;
   lockedDays: Record<string, true>;
   items: { name: string; done: boolean; key?: string; auto?: boolean; qty?: string; cat?: string }[];
 };
