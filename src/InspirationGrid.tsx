@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 
 export type InspirationRecipe = {
-  id: string;
+  id: number;
   name: string;
   emoji: string;
   tag: string;

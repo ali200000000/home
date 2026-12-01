@@ -5,7 +5,7 @@ import { supabase, type SharedAppData } from './supabase';
 import InspirationGrid from './InspirationGrid';
 
 type Recipe = {
-  id: string;
+  id: number;
   name: string;
   emoji: string;
   color: string;
@@ -18,19 +18,18 @@ type Item = { name: string; done: boolean; qty?: string; cat?: string; auto?: bo
 type ModalMode = 'view' | 'edit' | 'new' | null;
 type AppTheme = 'light' | 'dark' | 'draft';
 
-const defaultRecipeTemplates: Omit<Recipe, 'id'>[] = [
-  { name: 'Zitronen-Ricotta-Pasta', emoji: '', color: '#b5c5e8', time: '25 min', tag: 'Vegetarisch', ingredients: [['Pasta', '300 g'], ['Ricotta', '150 g'], ['Zitrone', '1 Stück'], ['Babyspinat', '100 g'], ['Parmesan', '50 g']] },
-  { name: 'Crispy Tofu Bowl', emoji: '', color: '#ffb28f', time: '30 min', tag: 'Vegan', ingredients: [['Tofu', '250 g'], ['Jasminreis', '200 g'], ['Avocado', '1 Stück'], ['Gurke', '½ Stück'], ['Sojasauce', '2 EL']] },
-  { name: 'Ofen-Tomaten & Burrata', emoji: '', color: '#aec8fb', time: '35 min', tag: 'Vegetarisch', ingredients: [['Cherrytomaten', '400 g'], ['Burrata', '1 Stück'], ['Sauerteigbrot', '1 Laib'], ['Basilikum', '1 Bund']] },
-  { name: 'Grüne Shakshuka', emoji: '', color: '#eca9c4', time: '20 min', tag: 'Einfach', ingredients: [['Eier', '4 Stück'], ['Babyspinat', '150 g'], ['Erbsen', '100 g'], ['Feta', '100 g'], ['Brot', '1 Laib']] },
-  { name: 'Gnocchi aus der Pfanne', emoji: '', color: '#c9b99f', time: '20 min', tag: 'Comfort food', ingredients: [['Gnocchi', '500 g'], ['Butter', '60 g'], ['Salbei', '1 Bund'], ['Haselnüsse', '40 g']] },
-  { name: 'Bunte Mezze-Platte', emoji: '', color: '#b4b6c2', time: '15 min', tag: 'Zum Teilen', ingredients: [['Hummus', '200 g'], ['Fladenbrot', '2 Stück'], ['Gurke', '1 Stück'], ['Paprika', '2 Stück'], ['Oliven', '100 g']] },
+const defaults: Recipe[] = [
+  { id: 1, name: 'Zitronen-Ricotta-Pasta', emoji: '', color: '#b5c5e8', time: '25 min', tag: 'Vegetarisch', ingredients: [['Pasta', '300 g'], ['Ricotta', '150 g'], ['Zitrone', '1 Stück'], ['Babyspinat', '100 g'], ['Parmesan', '50 g']] },
+  { id: 2, name: 'Crispy Tofu Bowl', emoji: '', color: '#ffb28f', time: '30 min', tag: 'Vegan', ingredients: [['Tofu', '250 g'], ['Jasminreis', '200 g'], ['Avocado', '1 Stück'], ['Gurke', '½ Stück'], ['Sojasauce', '2 EL']] },
+  { id: 3, name: 'Ofen-Tomaten & Burrata', emoji: '', color: '#aec8fb', time: '35 min', tag: 'Vegetarisch', ingredients: [['Cherrytomaten', '400 g'], ['Burrata', '1 Stück'], ['Sauerteigbrot', '1 Laib'], ['Basilikum', '1 Bund']] },
+  { id: 4, name: 'Grüne Shakshuka', emoji: '', color: '#eca9c4', time: '20 min', tag: 'Einfach', ingredients: [['Eier', '4 Stück'], ['Babyspinat', '150 g'], ['Erbsen', '100 g'], ['Feta', '100 g'], ['Brot', '1 Laib']] },
+  { id: 5, name: 'Gnocchi aus der Pfanne', emoji: '', color: '#c9b99f', time: '20 min', tag: 'Comfort food', ingredients: [['Gnocchi', '500 g'], ['Butter', '60 g'], ['Salbei', '1 Bund'], ['Haselnüsse', '40 g']] },
+  { id: 6, name: 'Bunte Mezze-Platte', emoji: '', color: '#b4b6c2', time: '15 min', tag: 'Zum Teilen', ingredients: [['Hummus', '200 g'], ['Fladenbrot', '2 Stück'], ['Gurke', '1 Stück'], ['Paprika', '2 Stück'], ['Oliven', '100 g']] },
 ];
-const createDefaultRecipes = (): Recipe[] => defaultRecipeTemplates.map(recipe => ({ ...recipe, id: crypto.randomUUID(), ingredients: recipe.ingredients.map(item => [...item] as [string, string]) }));
 const dayNames = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const monthShort = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
 const colors = ['#b5c5e8', '#ffb28f', '#aec8fb', '#eca9c4', '#c9b99f', '#b4b6c2'];
-const BrandLogo = () => <span className="brand-lockup" aria-label="mealy"><span className="brand-logo-symbol" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}apple-touch-icon.png`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
+const BrandLogo = () => <span className="brand-lockup" aria-label="mealy"><span className="brand-logo-symbol" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}mealy-logo.png`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
 type ViewId = 'plan' | 'recipes' | 'inspiration' | 'shopping';
 type RecipeLayout = 'list' | 'card';
 const NavIcon = ({ view }: { view: ViewId }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -74,16 +73,6 @@ const initial = <T,>(key: string, fallback: T): T => {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; }
   catch { return fallback; }
 };
-const authErrorMessage = (message: string) => {
-  const value = message.toLocaleLowerCase('de-DE');
-  if (value.includes('einladungscode ist ungültig')) return 'Der Einladungscode ist ungültig.';
-  if (value.includes('einladungscode ist abgelaufen')) return 'Dieser Einladungscode ist abgelaufen.';
-  if (value.includes('einladungscode wurde bereits verwendet')) return 'Dieser Einladungscode wurde bereits verwendet.';
-  if (value.includes('already registered')) return 'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
-  if (value.includes('invalid login credentials')) return 'E-Mail-Adresse oder Passwort ist nicht korrekt.';
-  if (value.includes('fetch') || value.includes('network')) return 'Netzwerkfehler. Bitte prüfe deine Verbindung und versuche es erneut.';
-  return 'Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.';
-};
 const dateText = (date: Date) => `${date.getDate()}. ${monthShort[date.getMonth()]}`;
 const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const normalizeSearch = (value: string) => value.trim().toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -115,6 +104,62 @@ const parseQuantity = (raw: string) => {
   const amount = ({ '¼': 0.25, '½': 0.5, '¾': 0.75 } as Record<string, number>)[match[1]] ?? Number(match[1].replace(',', '.'));
   return { amount, unit: match[2].trim() };
 };
+const sameValue = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
+function mergeRecord<T extends Record<string, unknown>>(base: T | undefined, local: T | undefined, remote: T | undefined): T | undefined {
+  if (sameValue(local, base)) return remote;
+  if (sameValue(remote, base) || sameValue(local, remote)) return local;
+  if (!local || !remote) return local;
+  const merged: Record<string, unknown> = {};
+  const keys = new Set([...Object.keys(base || {}), ...Object.keys(local), ...Object.keys(remote)]);
+  for (const key of keys) {
+    const b = base?.[key]; const l = local[key]; const r = remote[key];
+    const chosen = sameValue(l, b) ? r : sameValue(r, b) || sameValue(l, r) ? l : l;
+    if (chosen !== undefined) merged[key] = chosen;
+  }
+  return merged as T;
+}
+function mergeKeyedArrays<T extends Record<string, unknown>>(base: T[], local: T[], remote: T[], keyOf: (item: T, index: number) => string): T[] {
+  const toMap = (items: T[]) => new Map(items.map((item, index) => [keyOf(item, index), item]));
+  const b = toMap(base); const l = toMap(local); const r = toMap(remote);
+  const keys = new Set([...r.keys(), ...l.keys(), ...b.keys()]);
+  const result: T[] = [];
+  for (const key of keys) {
+    const value = mergeRecord(b.get(key), l.get(key), r.get(key));
+    if (value) result.push(value);
+  }
+  return result;
+}
+function mergePlans(base: Record<string, number[]>, local: Record<string, number[]>, remote: Record<string, number[]>): Record<string, number[]> {
+  const result: Record<string, number[]> = {};
+  for (const date of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
+    const b = base[date] || []; const l = local[date] || []; const r = remote[date] || [];
+    const ids = new Set([...r, ...l, ...b]);
+    const merged = [...ids].filter(id => l.includes(id) !== b.includes(id) ? l.includes(id) : r.includes(id));
+    if (merged.length) result[date] = merged;
+  }
+  return result;
+}
+function mergeLockedDays(base: Record<string, true> = {}, local: Record<string, true> = {}, remote: Record<string, true> = {}): Record<string, true> {
+  const result: Record<string, true> = {};
+  for (const date of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
+    const b = Boolean(base[date]); const l = Boolean(local[date]); const r = Boolean(remote[date]);
+    const locked = l === b ? r : r === b || l === r ? l : l;
+    if (locked) result[date] = true;
+  }
+  return result;
+}
+const toSharedData = (raw: unknown): SharedAppData => {
+  const next = (raw || {}) as Partial<SharedAppData>;
+  return { recipes: Array.isArray(next.recipes) ? next.recipes : defaults, plans: next.plans || {}, lockedDays: next.lockedDays || {}, items: Array.isArray(next.items) ? next.items : [] };
+};
+function mergeSharedData(base: SharedAppData, local: SharedAppData, remote: SharedAppData): SharedAppData {
+  return {
+    recipes: mergeKeyedArrays(base.recipes as Record<string, unknown>[], local.recipes as Record<string, unknown>[], remote.recipes as Record<string, unknown>[], recipe => String(recipe.id)),
+    plans: mergePlans(base.plans, local.plans, remote.plans),
+    lockedDays: mergeLockedDays(base.lockedDays, local.lockedDays, remote.lockedDays),
+    items: mergeKeyedArrays(base.items as unknown as Record<string, unknown>[], local.items as unknown as Record<string, unknown>[], remote.items as unknown as Record<string, unknown>[], (item, index) => String(item.key || `legacy:${item.name}:${index}`)) as unknown as Item[],
+  };
+}
 
 type ArcLayout = { center: { x: number; y: number }; items: { x: number; y: number }[] };
 // Pinterest-artig: Einträge im Bogen um den Finger, der Bogen zeigt zur Displaymitte.
@@ -153,10 +198,6 @@ function nearestArcItem(layout: ArcLayout, x: number, y: number): number | null 
 }
 export default function App() {
   const [introVisible, setIntroVisible] = useState(true);
-  const [inviteCode, setInviteCode] = useState(() => new URLSearchParams(window.location.search).get('code')?.trim() || '');
-  const [joinCodeFromUrl] = useState(() => new URLSearchParams(window.location.search).get('join')?.trim() || '');
-  const [showWelcome, setShowWelcome] = useState(() => !inviteCode);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>(() => inviteCode ? 'signup' : 'signin');
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setIntroVisible(false);
   }, []);
@@ -179,8 +220,8 @@ export default function App() {
     mobileQuery.addEventListener('change', keepMobileOnAvailableView);
     return () => mobileQuery.removeEventListener('change', keepMobileOnAvailableView);
   }, []);
-  const [recipes, setRecipes] = useState<Recipe[]>(() => initial('tellerRecipes', createDefaultRecipes()));
-  const [plans, setPlans] = useState<Record<string, string[]>>(() => initial('tellerPlans', {}));
+  const [recipes, setRecipes] = useState<Recipe[]>(() => initial('tellerRecipes', defaults));
+  const [plans, setPlans] = useState<Record<string, number[]>>(() => initial('tellerPlans', {}));
   const [lockedDays, setLockedDays] = useState<Record<string, true>>(() => initial('tellerLockedDays', {}));
   const [items, setItems] = useState<Item[]>(() => initial('tellerList', []));
   const [query, setQuery] = useState('');
@@ -217,7 +258,7 @@ export default function App() {
   function weekDate(index: number) { const date = new Date(monday); date.setDate(date.getDate() + index); return date; }
   const [targetDay, setTargetDay] = useState<number | null>(null);
   const [scheduleNotice, setScheduleNotice] = useState('');
-  const [randomMealAnimation, setRandomMealAnimation] = useState<{ date: string; recipeId: string; id: number } | null>(null);
+  const [randomMealAnimation, setRandomMealAnimation] = useState<{ date: string; recipeId: number; id: number } | null>(null);
   const [dayPickerRecipe, setDayPickerRecipe] = useState<Recipe | null>(null);
   const [dragRecipe, setDragRecipe] = useState<Recipe | null>(null);
   const [dragPoint, setDragPoint] = useState<{ x: number; y: number } | null>(null);
@@ -250,25 +291,19 @@ export default function App() {
   const [onlineUsers, setOnlineUsers] = useState<{ id: string; name: string }[]>([]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [authError, setAuthError] = useState('');
-  const [authNotice, setAuthNotice] = useState('');
   const [dataError, setDataError] = useState('');
   const [loaded, setLoaded] = useState(!supabase);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [syncMenuOpen, setSyncMenuOpen] = useState(false);
-  const [householdId, setHouseholdId] = useState('');
-  const [householdMemberCount, setHouseholdMemberCount] = useState(0);
-  const [householdInvite, setHouseholdInvite] = useState<{ signup: string; join: string } | null>(null);
-  const [joinCode, setJoinCode] = useState(joinCodeFromUrl);
-  const [joinConfirmationOpen, setJoinConfirmationOpen] = useState(Boolean(joinCodeFromUrl));
-  const [householdError, setHouseholdError] = useState('');
   const syncTriggerRef = useRef<HTMLButtonElement>(null);
   const syncMenuRef = useRef<HTMLDivElement>(null);
   const currentDataRef = useRef(JSON.stringify({ recipes, plans, lockedDays, items }));
   const persistedDataRef = useRef<string | null>(null);
+  // Versionsnummer der Datenbankzeile; null = Zeile existiert noch nicht.
+  const versionRef = useRef<number | null>(null);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const pendingSavesRef = useRef(0);
   const userId = session?.user.id;
@@ -285,52 +320,37 @@ export default function App() {
     setLockedDays(data.lockedDays);
     setItems(data.items as Item[]);
   };
-  const writeHouseholdData = async (client: SupabaseClient, next: SharedAppData): Promise<SharedAppData> => {
-    const { data: existingRecipes, error: existingRecipesError } = await client.from('recipes').select('id');
-    if (existingRecipesError) throw existingRecipesError;
-    const recipeRows = (next.recipes as Recipe[]).map(recipe => ({
-      id: recipe.id, name: recipe.name, emoji: recipe.emoji, color: recipe.color,
-      image_url: recipe.imageUrl || null, time: recipe.time, tag: recipe.tag,
-      ingredients: recipe.ingredients, updated_at: new Date().toISOString(),
-    }));
-    if (recipeRows.length) {
-      const { error } = await client.from('recipes').upsert(recipeRows, { onConflict: 'id' });
-      if (error) throw error;
+  // Speichert nur, wenn die Zeile noch die bekannte Version hat. Hat jemand anderes
+  // zwischendurch gespeichert, werden beide Stände zusammengeführt und erneut gespeichert.
+  const writeSharedData = async (client: SupabaseClient, initial: SharedAppData): Promise<SharedAppData> => {
+    let data = initial;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const version = versionRef.current;
+      const updatedAt = new Date().toISOString();
+      const result = version === null
+        ? await client.from('app_state').insert({ id: 1, payload: data, version: 1, updated_at: updatedAt }).select('version')
+        : await client.from('app_state').update({ payload: data, version: version + 1, updated_at: updatedAt }).eq('id', 1).eq('version', version).select('version');
+      if (result.error && result.error.code !== '23505') {
+        throw new Error(result.error.code === '42703' ? 'In der Datenbank fehlt die Spalte „version“. Bitte supabase/setup.sql erneut ausführen.' : result.error.message);
+      }
+      if (!result.error && result.data.length) {
+        versionRef.current = Number(result.data[0].version);
+        persistedDataRef.current = JSON.stringify(data);
+        return data;
+      }
+      const { data: row, error } = await client.from('app_state').select('payload, version').eq('id', 1).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!row) { versionRef.current = null; continue; }
+      const remote = toSharedData(row.payload);
+      const base = persistedDataRef.current ? JSON.parse(persistedDataRef.current) as SharedAppData : remote;
+      const merged = mergeSharedData(base, data, remote);
+      persistedDataRef.current = JSON.stringify(remote);
+      versionRef.current = Number(row.version) || 0;
+      applySharedData(merged);
+      if (sameValue(merged, remote)) return merged;
+      data = merged;
     }
-    const activeRecipeIds = new Set(recipeRows.map(recipe => recipe.id));
-    const removedRecipeIds = (existingRecipes || []).map(recipe => String(recipe.id)).filter(id => !activeRecipeIds.has(id));
-    if (removedRecipeIds.length) {
-      const { error } = await client.from('recipes').delete().in('id', removedRecipeIds);
-      if (error) throw error;
-    }
-
-    const clearTables = await Promise.all([
-      client.from('meal_plan').delete().not('id', 'is', null),
-      client.from('locked_days').delete().not('planned_for', 'is', null),
-      client.from('shopping_items').delete().not('id', 'is', null),
-    ]);
-    for (const result of clearTables) if (result.error) throw result.error;
-
-    const mealRows = Object.entries(next.plans).flatMap(([planned_for, recipeIds]) => recipeIds.map(recipe_id => ({ planned_for, recipe_id })));
-    if (mealRows.length) {
-      const { error } = await client.from('meal_plan').insert(mealRows);
-      if (error) throw error;
-    }
-    const lockedRows = Object.keys(next.lockedDays).map(planned_for => ({ planned_for }));
-    if (lockedRows.length) {
-      const { error } = await client.from('locked_days').insert(lockedRows);
-      if (error) throw error;
-    }
-    const itemRows = (next.items as Item[]).map(item => ({
-      name: item.name, done: item.done, quantity: item.qty || null, category: item.cat || null,
-      auto_generated: Boolean(item.auto), source_key: item.key || null,
-    }));
-    if (itemRows.length) {
-      const { error } = await client.from('shopping_items').insert(itemRows);
-      if (error) throw error;
-    }
-    persistedDataRef.current = JSON.stringify(next);
-    return next;
+    throw new Error('Zu viele gleichzeitige Änderungen. Bitte gleich noch einmal versuchen.');
   };
 
   useEffect(() => {
@@ -392,83 +412,75 @@ export default function App() {
 
   useEffect(() => {
     const client = supabase;
-    if (!client || !session || !householdId) { setOnlineUsers([]); return; }
+    if (!client || !session) { setOnlineUsers([]); return; }
     const name = displayName.trim() || session.user.email?.split('@')[0] || 'Mitglied';
-    const channel = client.channel(`mealy-household-${householdId}`, { config: { presence: { key: session.user.id } } });
+    const channel = client.channel('mealy-online-household', { config: { presence: { key: session.user.id } } });
     const refresh = () => {
       const state = channel.presenceState<{ display_name?: string }>();
-      setOnlineUsers(Object.entries(state).flatMap(([id, presences]) => {
+      const users = Object.entries(state).flatMap(([id, presences]) => {
         const current = presences[presences.length - 1];
         return current ? [{ id, name: current.display_name || 'Mitglied' }] : [];
-      }));
+      });
+      setOnlineUsers(users);
     };
-    channel.on('presence', { event: 'sync' }, refresh).subscribe(status => {
-      if (status === 'SUBSCRIBED') void channel.track({ display_name: name });
-    });
+    channel.on('presence', { event: 'sync' }, refresh)
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') void channel.track({ display_name: name });
+      });
     return () => { void client.removeChannel(channel); };
-  }, [userId, displayName, householdId]);
+  }, [userId, displayName]);
 
   useEffect(() => {
     const client = supabase;
     if (!client || !session) return;
     let cancelled = false;
-    let refreshTimer: number | null = null;
+    const abortController = new AbortController();
+    const timeout = window.setTimeout(() => abortController.abort(), 10000);
+    setLoaded(false);
     const load = async () => {
-      setLoaded(false);
       setDataError('');
       setLoadFailed(false);
       try {
-        const { data: currentHouseholdId, error: householdError } = await client.rpc('my_household_id');
-        if (householdError || !currentHouseholdId) throw householdError || new Error('Kein Haushalt gefunden.');
-        const [recipesResult, planResult, lockedResult, itemsResult, membersResult] = await Promise.all([
-          client.from('recipes').select('id,name,emoji,color,image_url,time,tag,ingredients').order('created_at'),
-          client.from('meal_plan').select('recipe_id,planned_for'),
-          client.from('locked_days').select('planned_for'),
-          client.from('shopping_items').select('name,done,quantity,category,auto_generated,source_key').order('created_at'),
-          client.from('household_members').select('user_id'),
-        ]);
-        const failed = [recipesResult, planResult, lockedResult, itemsResult, membersResult].find(result => result.error)?.error;
-        if (failed) throw failed;
+        const { data, error } = await client.from('app_state').select('payload, version').eq('id', 1).abortSignal(abortController.signal).maybeSingle();
         if (cancelled) return;
-        const loadedRecipes: Recipe[] = (recipesResult.data || []).map(recipe => ({
-          id: String(recipe.id), name: String(recipe.name), emoji: String(recipe.emoji || ''), color: String(recipe.color || '#b5c5e8'),
-          imageUrl: recipe.image_url || undefined, time: String(recipe.time || 'mittel'), tag: String(recipe.tag || 'Eigenes Rezept'),
-          ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients.filter((item): item is [string, string] => Array.isArray(item) && typeof item[0] === 'string').map(item => [item[0], String(item[1] || '')]) : [],
-        }));
-        const loadedPlans = (planResult.data || []).reduce<Record<string, string[]>>((result, row) => {
-          const date = String(row.planned_for); (result[date] ||= []).push(String(row.recipe_id)); return result;
-        }, {});
-        const loadedLockedDays = (lockedResult.data || []).reduce<Record<string, true>>((result, row) => { result[String(row.planned_for)] = true; return result; }, {});
-        const loadedItems: Item[] = (itemsResult.data || []).map(item => ({
-          name: String(item.name), done: Boolean(item.done), qty: item.quantity || undefined, cat: item.category || undefined,
-          auto: Boolean(item.auto_generated), key: item.source_key || undefined,
-        }));
-        const loadedData: SharedAppData = { recipes: loadedRecipes, plans: loadedPlans, lockedDays: loadedLockedDays, items: loadedItems };
-        setHouseholdId(String(currentHouseholdId));
-        setHouseholdMemberCount((membersResult.data || []).length);
-        applySharedData(loadedData);
-        persistedDataRef.current = JSON.stringify(loadedData);
+        if (error) {
+          setLoadFailed(true);
+          setDataError(abortController.signal.aborted ? 'Supabase antwortet gerade nicht. Prüfe die Verbindung und versuche es erneut.' : `Datenbankzugriff fehlgeschlagen: ${error.message}`);
+        } else if (data?.payload) {
+          const loadedData = toSharedData(data.payload);
+          versionRef.current = Number(data.version) || 0;
+          applySharedData(loadedData);
+          persistedDataRef.current = currentDataRef.current;
+        } else {
+          versionRef.current = null;
+          persistedDataRef.current = JSON.stringify({ recipes: defaults, plans: {}, lockedDays: {}, items: [] });
+        }
       } catch (error) {
         if (cancelled) return;
         setLoadFailed(true);
-        setDataError(`Datenbankzugriff fehlgeschlagen: ${error instanceof Error ? error.message : 'Unbekannter Netzwerkfehler'}`);
+        setDataError(abortController.signal.aborted ? 'Supabase antwortet gerade nicht. Prüfe die Verbindung und versuche es erneut.' : `Datenbankzugriff fehlgeschlagen: ${error instanceof Error ? error.message : 'Unbekannter Netzwerkfehler'}`);
       } finally {
+        window.clearTimeout(timeout);
         if (!cancelled) setLoaded(true);
       }
     };
     void load();
-    const refreshFromRealtime = () => {
-      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => { void load(); }, 180);
-    };
-    const channel = client.channel(`household-data-${session.user.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes' }, refreshFromRealtime)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'meal_plan' }, refreshFromRealtime)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'locked_days' }, refreshFromRealtime)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_items' }, refreshFromRealtime)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members' }, refreshFromRealtime)
+    const channel = client.channel('shared-app-state')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: 'id=eq.1' }, payload => {
+        const row = payload.new as { payload?: SharedAppData; version?: number };
+        if (!row.payload) return;
+        const incomingVersion = Number(row.version) || 0;
+        // Verspätetes Echo einer älteren Speicherung ignorieren.
+        if (versionRef.current !== null && incomingVersion < versionRef.current) return;
+        const incoming = toSharedData(row.payload);
+        const current = JSON.parse(currentDataRef.current) as SharedAppData;
+        const previous = persistedDataRef.current ? JSON.parse(persistedDataRef.current) as SharedAppData : incoming;
+        persistedDataRef.current = JSON.stringify(incoming);
+        versionRef.current = incomingVersion;
+        applySharedData(mergeSharedData(previous, current, incoming));
+      })
       .subscribe();
-    return () => { cancelled = true; if (refreshTimer !== null) window.clearTimeout(refreshTimer); void client.removeChannel(channel); };
+    return () => { cancelled = true; window.clearTimeout(timeout); abortController.abort(); void client.removeChannel(channel); };
   }, [userId, loadAttempt]);
 
   useEffect(() => {
@@ -484,6 +496,10 @@ export default function App() {
       localStorage.setItem('tellerList', JSON.stringify(items));
       return;
     }
+    if (persistedDataRef.current === null) {
+      persistedDataRef.current = serialized;
+      return;
+    }
     if (serialized === persistedDataRef.current) return;
     const timer = window.setTimeout(() => {
       pendingSavesRef.current += 1;
@@ -492,7 +508,7 @@ export default function App() {
         try {
           const latest = JSON.parse(currentDataRef.current) as SharedAppData;
           if (JSON.stringify(latest) === persistedDataRef.current) return;
-          await writeHouseholdData(client, latest);
+          await writeSharedData(client, latest);
           setDataError('');
         } catch (error) {
           setDataError(`Speichern fehlgeschlagen: ${error instanceof Error ? error.message : 'Unbekannter Fehler'}`);
@@ -562,70 +578,14 @@ export default function App() {
     event.preventDefault();
     if (!supabase) return;
     setAuthError('');
-    setAuthNotice('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setAuthError(authErrorMessage(error.message));
-  };
-  const signUp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!supabase) return;
-    setAuthError('');
-    setAuthNotice('');
-    const normalizedEmail = email.trim().toLocaleLowerCase('de-DE');
-    if (!inviteCode) { setAuthError('Die Registrierung ist nur mit einem Einladungslink möglich.'); return; }
-    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) { setAuthError('Bitte gib eine gültige E-Mail-Adresse ein.'); return; }
-    if (password.length < 8) { setAuthError('Das Passwort muss mindestens 8 Zeichen haben.'); return; }
-    if (password !== passwordConfirmation) { setAuthError('Die Passwörter stimmen nicht überein.'); return; }
-    const { data, error } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: { data: { invite_code: inviteCode } },
-    });
-    if (error) { setAuthError(authErrorMessage(error.message)); return; }
-    if (!data.session) setAuthNotice('Konto erstellt. Bitte bestätige jetzt deine E-Mail-Adresse und melde dich anschließend an.');
-  };
-  const openInvitationSignup = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const code = inviteCode.trim();
-    if (!code) { setAuthError('Bitte gib einen Einladungscode ein.'); return; }
-    setAuthError('');
-    setAuthNotice('');
-    setAuthMode('signup');
-  };
-  const createHouseholdInvite = async () => {
-    if (!supabase) return;
-    setHouseholdError('');
-    const { data: code, error } = await supabase.rpc('create_household_invite');
-    if (error || !code) { setHouseholdError(error ? authErrorMessage(error.message) : 'Einladung konnte nicht erstellt werden.'); return; }
-    const base = new URL(import.meta.env.BASE_URL, window.location.origin);
-    const signup = new URL(base); signup.searchParams.set('code', String(code));
-    const join = new URL(base); join.searchParams.set('join', String(code));
-    setHouseholdInvite({ signup: signup.toString(), join: join.toString() });
-  };
-  const copyHouseholdLink = async (link: string) => {
-    try { await navigator.clipboard.writeText(link); setHouseholdError('Link kopiert.'); }
-    catch { setHouseholdError('Link konnte nicht automatisch kopiert werden. Bitte kopiere ihn aus dem Feld.'); }
-  };
-  const joinHousehold = async () => {
-    if (!supabase) return;
-    const invite = joinCode.trim();
-    if (!invite) { setHouseholdError('Bitte gib einen Einladungscode ein.'); return; }
-    if (!window.confirm('Deine bisherigen Rezepte, Pläne und Einkaufseinträge werden in den neuen Haushalt übernommen. Fortfahren?')) return;
-    setHouseholdError('');
-    const { error } = await supabase.rpc('join_household', { invite });
-    if (error) { setHouseholdError(authErrorMessage(error.message)); return; }
-    setJoinConfirmationOpen(false);
-    setHouseholdInvite(null);
-    setLoadAttempt(attempt => attempt + 1);
-  };
-  const leaveHousehold = async () => {
-    if (!supabase) return;
-    if (!window.confirm('Möchtest du den Haushalt wirklich verlassen? Die Daten bleiben im bisherigen Haushalt.')) return;
-    setHouseholdError('');
-    const { error } = await supabase.rpc('leave_household');
-    if (error) { setHouseholdError(authErrorMessage(error.message)); return; }
-    setHouseholdInvite(null);
-    setLoadAttempt(attempt => attempt + 1);
+    if (error) { setAuthError(error.message); return; }
+    const chosenName = displayName.trim();
+    if (chosenName) {
+      const { error: profileError } = await supabase.auth.updateUser({ data: { display_name: chosenName } });
+      if (profileError) setDataError(`Name konnte nicht gespeichert werden: ${profileError.message}`);
+      else localStorage.setItem(`komiDisplayName:${email.trim().toLocaleLowerCase('de-DE')}`, chosenName);
+    }
   };
   const addMeal = (recipe: Recipe, day: number) => {
     const key = localDateKey(weekDate(day));
@@ -828,7 +788,7 @@ export default function App() {
     if (!name) return;
     const ingredients = formIngredients.map(([ingredient, amount]) => [ingredient.trim(), amount.trim()] as [string, string]).filter(item => item[0]);
     const timeLabel = (['schnell', 'mittel', 'lang'] as const)[formTimeLevel];
-    const id = modalMode === 'edit' && activeRecipe ? activeRecipe.id : crypto.randomUUID();
+    const id = modalMode === 'edit' && activeRecipe ? activeRecipe.id : Date.now() * 1000 + Math.floor(Math.random() * 1000);
     let imageUrl = modalMode === 'edit' && activeRecipe ? activeRecipe.imageUrl : undefined;
     setRecipeSaving(true);
     try {
@@ -846,8 +806,15 @@ export default function App() {
         savedRecipe = { ...activeRecipe, name, time: timeLabel, ingredients, imageUrl };
         nextRecipes = recipes.map(recipe => recipe.id === activeRecipe.id ? savedRecipe : recipe);
       } else {
-        savedRecipe = { id, name, emoji: '', color: colors[recipes.length % colors.length], time: timeLabel, tag: 'Eigenes Rezept', ingredients, imageUrl };
+        savedRecipe = { id, name, emoji: '', color: colors[(id - 1) % colors.length], time: timeLabel, tag: 'Eigenes Rezept', ingredients, imageUrl };
         nextRecipes = [...recipes, savedRecipe];
+      }
+      if (supabase && session) {
+        const current = JSON.parse(currentDataRef.current) as SharedAppData;
+        let written: SharedAppData;
+        try { written = await writeSharedData(supabase, { ...current, recipes: nextRecipes }); }
+        catch (error) { throw new Error(`Rezept konnte nicht in der Datenbank gespeichert werden: ${error instanceof Error ? error.message : 'Unbekannter Fehler'}`); }
+        nextRecipes = written.recipes as Recipe[];
       }
       setDataError('');
       setRecipes(nextRecipes);
@@ -865,7 +832,7 @@ export default function App() {
   const deleteRecipe = (recipe: Recipe) => {
     if (!window.confirm(`„${recipe.name}“ wirklich löschen?`)) return;
     setRecipes(previous => previous.filter(item => item.id !== recipe.id));
-    setPlans(previous => Object.fromEntries(Object.entries(previous).map(([date, ids]) => [date, ids.filter(id => id !== recipe.id)]).filter(([, ids]) => (ids as string[]).length)));
+    setPlans(previous => Object.fromEntries(Object.entries(previous).map(([date, ids]) => [date, ids.filter(id => id !== recipe.id)]).filter(([, ids]) => (ids as number[]).length)));
     setModalMode(null); setActiveRecipe(null);
   };
   const addShoppingItem = (event?: FormEvent<HTMLFormElement>) => {
@@ -1004,29 +971,13 @@ export default function App() {
 
   if (supabase && !authReady) return <div className="shell auth-shell"><main className="main auth-main"><span className="auth-restore" role="status">Bitte einen Moment …</span></main></div>;
 
-  if (supabase && !session && showWelcome) return <div className="shell auth-shell welcome-shell"><main className="main auth-main welcome-main"><section className="welcome-panel" aria-labelledby="welcome-title">
-    <div className="brand welcome-brand"><BrandLogo /></div>
-    <p className="welcome-kicker">GEMEINSAM PLANEN</p><h1 id="welcome-title">Was gibt’s heute?</h1><p className="welcome-copy">Ideen sammeln, Rezepte wählen und die Woche ganz entspannt planen.</p>
-    <div className="welcome-marquees" aria-hidden="true">
-      <div className="welcome-marquee"><div className="welcome-marquee-track">{['PASTA', 'GEMEINSAM KOCHEN', 'LIEBLINGSGERICHTE', 'WOCHENPLAN', 'PASTA', 'GEMEINSAM KOCHEN', 'LIEBLINGSGERICHTE', 'WOCHENPLAN'].map((item, index) => <span key={`first-${index}`}>{item}</span>)}</div></div>
-      <div className="welcome-marquee welcome-marquee-reverse"><div className="welcome-marquee-track">{['EINFACH PLANEN', 'GUT ESSEN', 'EINKAUFSLISTE', 'MEAL IDEAS', 'EINFACH PLANEN', 'GUT ESSEN', 'EINKAUFSLISTE', 'MEAL IDEAS'].map((item, index) => <span key={`second-${index}`}>{item}</span>)}</div></div>
-    </div>
-    <button type="button" className="welcome-start" onClick={() => setShowWelcome(false)}>Let’s go <span aria-hidden="true">→</span></button>
-  </section></main></div>;
-
-  if (supabase && !session) return <div className="shell auth-shell login-shell"><main className="main auth-main"><section className="auth-panel login-panel">
-    <div className="brand login-brand"><BrandLogo /></div>
-    <h1>{authMode === 'signup' ? 'Konto einrichten' : 'Willkommen zurück'}</h1>
-    <p>{authMode === 'signup' ? 'Lege mit deiner Einladung ein persönliches Konto an.' : 'Melde dich mit deinem Konto an.'}</p>
-    <form className="auth-form" onSubmit={authMode === 'signup' ? signUp : signIn}>
-      <label>E-Mail-Adresse<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-      <label>Passwort<input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={authMode === 'signup' ? 8 : undefined} required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      {authMode === 'signup' && <label>Passwort wiederholen<input type="password" autoComplete="new-password" minLength={8} required value={passwordConfirmation} onChange={event => setPasswordConfirmation(event.target.value)} /></label>}
-      <button className="login-submit" type="submit" aria-label={authMode === 'signup' ? 'Konto erstellen' : 'Anmelden'}><span aria-hidden="true">→</span></button>
-    </form>
-    {authError && <p role="alert" className="error-message">{authError}</p>}
-    {authNotice && <p role="status" className="auth-notice">{authNotice}</p>}
-    {authMode === 'signup' ? <button className="auth-switch" type="button" onClick={() => { setAuthMode('signin'); setAuthError(''); setAuthNotice(''); }}>Bereits ein Konto? Anmelden</button> : <form className="auth-invite-entry" onSubmit={openInvitationSignup}><p>Neu hier? Registriere dich mit einem Einladungscode.</p><div><input aria-label="Einladungscode" value={inviteCode} onChange={event => setInviteCode(event.target.value)} placeholder="Einladungscode" /><button type="submit">Code verwenden</button></div></form>}
+  if (supabase && !session) return <div className="shell auth-shell"><main className="main auth-main"><section className="auth-panel login-panel">
+    <form className="auth-form" onSubmit={signIn}>
+      <label>Dein Name<input type="text" autoComplete="nickname" maxLength={40} required value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="z. B. Alex" /></label>
+      <label>E-Mail-Adresse<input type="email" autoComplete="username" required value={email} onChange={event => { const value = event.target.value; setEmail(value); const savedName = localStorage.getItem(`komiDisplayName:${value.trim().toLocaleLowerCase('de-DE')}`); if (savedName) setDisplayName(savedName); }} /></label>
+      <label>Passwort<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+      <button className="login-submit" type="submit" aria-label="Anmelden"><span aria-hidden="true">→</span></button>
+    </form>{authError && <p role="alert" className="error-message">{authError}</p>}
   </section></main></div>;
   if (supabase && session && !loaded) return <div className="shell loading-shell" aria-busy="true">
     <aside className="sidebar loading-sidebar" aria-hidden="true"><i className="skeleton skeleton-brand" /><div className="loading-nav">{Array.from({ length: 4 }, (_, index) => <i className="skeleton skeleton-nav-item" key={index} />)}</div></aside>
@@ -1055,7 +1006,7 @@ export default function App() {
           <span className="ico"><NavIcon view={id} /></span><span className="nav-label">{['Wochenplan', 'Kochbuch', 'Inspiration', 'Einkaufsliste'][index]}</span>
         </button>)}
       </nav>
-      <div className="household"><div className="avatar">{session ? userInitial : 'M'}</div><div><b>Mein Haushalt</b><small>{householdMemberCount} {householdMemberCount === 1 ? 'Mitglied' : 'Mitglieder'}</small></div></div>
+      <div className="household"><div className="avatar">{session ? userInitial : 'M'}</div><div><b>Unser Zuhause</b><small>Mit euch geteilt</small></div></div>
     </aside>
     <main className="main">
       <header className="top"><div><h1 id="title">{title}</h1></div>
@@ -1073,30 +1024,15 @@ export default function App() {
                 {([['light', 'Hell'], ['dark', 'Dunkel'], ['draft', 'Pink']] as const).map(([value, label]) => <button key={value} type="button" role="radio" tabIndex={-1} className={theme === value ? 'is-active' : ''} aria-checked={theme === value} onClick={() => setTheme(value)}>{label}</button>)}
               </div>
             </div>
-            <div className="sync-people-heading" role="presentation">Haushalt · {householdMemberCount} {householdMemberCount === 1 ? 'Mitglied' : 'Mitglieder'}</div>
+            <div className="sync-people-heading" role="presentation">Angemeldet</div>
             <div className="sync-people">{onlineUsers.length ? onlineUsers.map(person => <div className="sync-person" role="menuitem" aria-disabled="true" tabIndex={-1} key={person.id}><span className="sync-person-avatar">{person.name.trim().charAt(0).toLocaleUpperCase('de-DE')}</span><span>{person.name}</span><i aria-label="Online" /></div>) : <div className="sync-empty" role="presentation">Niemand sonst gerade online</div>}</div>
-            <div className="sync-separator" role="separator" />
-            <div className="household-actions">
-              <button type="button" className="household-action" onClick={() => void createHouseholdInvite()}>Partner einladen</button>
-              {householdInvite && <div className="household-links">
-                <label>Neues Konto<input readOnly value={householdInvite.signup} onFocus={event => event.currentTarget.select()} /></label>
-                <button type="button" onClick={() => void copyHouseholdLink(householdInvite.signup)}>Link kopieren</button>
-                <label>Bestehendes Konto<input readOnly value={householdInvite.join} onFocus={event => event.currentTarget.select()} /></label>
-                <button type="button" onClick={() => void copyHouseholdLink(householdInvite.join)}>Link kopieren</button>
-              </div>}
-              <label>Haushalt beitreten<input value={joinCode} onChange={event => setJoinCode(event.target.value)} placeholder="Einladungscode" /></label>
-              <button type="button" className="household-action" onClick={() => void joinHousehold()}>Beitreten</button>
-              <button type="button" className="household-action household-leave" onClick={() => void leaveHousehold()}>Haushalt verlassen</button>
-              {householdError && <p className="household-message" role="status">{householdError}</p>}
-            </div>
             <div className="sync-separator" role="separator" />
             <button className="signout" role="menuitem" tabIndex={-1} onClick={() => { setSyncMenuOpen(false); void supabase?.auth.signOut(); }}>Abmelden</button>
           </div>
         </div> : <div className="share"><div className="stack"><span className="avatar">M</span><span className="avatar plus">+</span></div>Lokal gespeichert</div>}</div>
       </header>
       {dataError && <p role="alert" className="error-message">{dataError}</p>}
-      {joinConfirmationOpen && <section className="panel household-join-notice"><p>Du möchtest einem Haushalt beitreten. Deine eigenen Rezepte, Wochenpläne und Einkaufseinträge werden übernommen.</p><div><button className="primary" onClick={() => void joinHousehold()}>Haushalt beitreten</button><button type="button" onClick={() => setJoinConfirmationOpen(false)}>Abbrechen</button></div></section>}
-      {loadFailed && <section className="panel"><p>{dataError || 'Der Zugriff auf deine Haushaltsdaten ist fehlgeschlagen.'} Prüfe die Verbindung und die Haushalt-Migration.</p><button className="primary" onClick={() => setLoadAttempt(attempt => attempt + 1)}>Erneut versuchen</button></section>}
+      {loadFailed && <section className="panel"><p>{dataError || 'Der Zugriff auf die gemeinsame Datenbank ist fehlgeschlagen.'} Prüfe die Verbindung und die Mitgliedschaft in `app_members`.</p><button className="primary" onClick={() => setLoadAttempt(attempt => attempt + 1)}>Erneut versuchen</button></section>}
 
       {view === 'plan' && <section className="view visible">
         <div className="weekbar"><button type="button" className="weeklabel" aria-label="Zur aktuellen Woche springen" onClick={openCurrentWeek}>Wochenplan · KW {String(isoWeek(monday)).padStart(2, '0')}</button><button className="week-nav-button week-nav-button-prev" aria-label="Vorherige Woche" onClick={() => changeWeek(-1)}><span className="week-nav-chevron" aria-hidden="true" /></button><button className="week-nav-button week-nav-button-next" aria-label="Nächste Woche" onClick={() => changeWeek(1)}><span className="week-nav-chevron week-nav-chevron-next" aria-hidden="true" /></button></div>
