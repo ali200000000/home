@@ -281,6 +281,9 @@ export default function App() {
   const [formName, setFormName] = useState('');
   const [formTimeLevel, setFormTimeLevel] = useState(1);
   const [formIngredients, setFormIngredients] = useState<[string, string][]>([['', '']]);
+  const ingredientInputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const ingredientQuantityRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const pendingIngredientFocusRef = useRef<{ index: number; field: 'name' | 'quantity' } | null>(null);
   const [formImage, setFormImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
   const [recipeSaving, setRecipeSaving] = useState(false);
@@ -802,6 +805,30 @@ export default function App() {
     setFormImage(null); setImagePreview(recipe.imageUrl || '');
     setModalMode('edit');
   };
+  const addIngredientAfter = (index: number, field: 'name' | 'quantity' = 'name') => {
+    pendingIngredientFocusRef.current = { index: index + 1, field };
+    setFormIngredients(previous => [...previous.slice(0, index + 1), ['', ''], ...previous.slice(index + 1)]);
+  };
+  const advanceIngredientInput = (index: number) => {
+    if (index < formIngredients.length - 1) {
+      ingredientInputRefs.current[index + 1]?.focus();
+      return;
+    }
+    addIngredientAfter(index);
+  };
+  const advanceIngredientQuantity = (index: number) => {
+    if (index < formIngredients.length - 1) {
+      ingredientQuantityRefs.current[index + 1]?.focus();
+      return;
+    }
+    addIngredientAfter(index, 'quantity');
+  };
+  useEffect(() => {
+    const pendingFocus = pendingIngredientFocusRef.current;
+    if (pendingFocus === null) return;
+    pendingIngredientFocusRef.current = null;
+    window.requestAnimationFrame(() => (pendingFocus.field === 'quantity' ? ingredientQuantityRefs.current[pendingFocus.index] : ingredientInputRefs.current[pendingFocus.index])?.focus());
+  }, [formIngredients]);
   const saveRecipe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = formName.trim();
@@ -1150,10 +1177,10 @@ export default function App() {
         <form id="recipe-editor-form" className="recipe-form recipe-detail-editor-form" onSubmit={saveRecipe}>
           <fieldset className="time-slider-field recipe-editor-time"><legend className="eyebrow">ZUBEREITUNGSZEIT</legend><div className={`adaptive-time-slider level-${formTimeLevel}`}><div className="time-slider-dots" aria-hidden="true"><i /><i /><i /></div><input aria-label="Zubereitungszeit" type="range" min="0" max="2" step="1" value={formTimeLevel} onChange={event => setFormTimeLevel(Number(event.target.value))} /><span className="time-slider-thumb" aria-hidden="true"><i /></span></div><div className="time-slider-labels" aria-hidden="true"><span>schnell</span><span>mittel</span><span>lang</span></div></fieldset>
           <section className="recipe-detail-section recipe-editor-ingredients"><h3>Zutaten</h3><div className="ingredient-edit-list">{formIngredients.map(([name, amount], index) => <div className="ingredient-edit-row" key={index}>
-            <input className="ingredient-name" aria-label="Zutat" placeholder="Zutat" value={name} onChange={event => setFormIngredients(previous => previous.map((row, i) => i === index ? [event.target.value, row[1]] : row))} />
-            <input className="ingredient-quantity" aria-label="Menge" placeholder="Menge" value={amount} onChange={event => setFormIngredients(previous => previous.map((row, i) => i === index ? [row[0], event.target.value] : row))} />
-            <button type="button" aria-label="Zutat entfernen" onClick={() => setFormIngredients(previous => previous.filter((_, i) => i !== index))}>×</button>
-          </div>)}</div><button type="button" className="add-ingredient" onClick={() => setFormIngredients(previous => [...previous, ['', '']])}>＋ Zutat hinzufügen</button></section>
+            <input ref={element => { ingredientInputRefs.current[index] = element; }} className="ingredient-name" aria-label={`Zutat ${index + 1}`} placeholder="Zutat" value={name} onChange={event => setFormIngredients(previous => previous.map((row, i) => i === index ? [event.target.value, row[1]] : row))} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); advanceIngredientInput(index); } }} />
+            <input ref={element => { ingredientQuantityRefs.current[index] = element; }} className="ingredient-quantity" aria-label={`Menge für ${name || `Zutat ${index + 1}`}`} placeholder="Menge" value={amount} onChange={event => setFormIngredients(previous => previous.map((row, i) => i === index ? [row[0], event.target.value] : row))} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); advanceIngredientQuantity(index); } }} />
+            <button type="button" aria-label={`${name || 'Zutat'} entfernen`} onClick={() => setFormIngredients(previous => previous.length === 1 ? [['', '']] : previous.filter((_, i) => i !== index))}>×</button>
+          </div>)}</div><button type="button" className="add-ingredient" onClick={() => addIngredientAfter(formIngredients.length - 1)}>＋ Zutat hinzufügen</button></section>
           <footer className="recipe-editor-actions"><button className="primary" type="submit" disabled={recipeSaving}>{recipeSaving ? 'Wird gespeichert …' : modalMode === 'new' ? 'Rezept speichern' : 'Änderungen speichern'}</button>
             {modalMode === 'edit' && activeRecipe && <button type="button" className="delete-recipe" onClick={() => deleteRecipe(activeRecipe)}>Rezept löschen</button>}</footer>
         </form>

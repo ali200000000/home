@@ -702,6 +702,8 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 .recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-name-input{min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;text-align:center}
 .recipe-dialog-modal.editor-modal .recipe-editor-detail-head>p{margin:0;color:var(--muted);font-size:13px}
 .recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-top-actions{top:14px;right:14px}
+.recipe-dialog-modal.editor-modal .recipe-editor-photo-edit{top:14px;right:60px;width:38px;height:38px}
+.recipe-dialog-modal.editor-modal .recipe-editor-photo-edit .camera-icon{width:18px!important;height:18px!important}
 .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{width:38px;height:38px;min-width:38px;min-height:38px;border:0;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 32%,transparent)}
 .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close:hover{background:color-mix(in srgb,var(--blue) 86%,#000);color:#fff;transform:translateY(-1px)}
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form{padding:0}
@@ -709,7 +711,7 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-ingredients{padding:20px 24px 0}
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row{grid-template-columns:minmax(0,1fr) minmax(62px,.6fr) 34px;min-height:44px}
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name,.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity{height:42px;min-height:42px;background:transparent}
-@media(max-width:600px){.recipe-dialog-modal.editor-modal .recipe-editor-detail-head{padding-bottom:20px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-editor-photo-icon{height:clamp(156px,44vw,198px)}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-name-field{padding-inline:20px}.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-ingredients{padding-inline:18px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-top-actions{top:12px;right:12px}}
+@media(max-width:600px){.recipe-dialog-modal.editor-modal .recipe-editor-detail-head{padding-bottom:20px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-editor-photo-icon{height:clamp(156px,44vw,198px)}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-name-field{padding-inline:20px}.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-ingredients{padding-inline:18px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-top-actions{top:12px;right:12px}.recipe-dialog-modal.editor-modal .recipe-editor-photo-edit{top:12px;right:58px}}
 :root[data-theme="dark"] .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{background:var(--blue);color:#fff}
 :root[data-theme="draft"] .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{background:#ee79ba!important;color:#efccda!important}
 
@@ -757,3 +759,18 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 @media(prefers-reduced-motion:reduce){.recipe-toolbar-actions .recipe-layout-switch-pill,.recipe-toolbar-actions .recipe-layout-switch button,.recipe-toolbar-actions .recipe-layout-switch button svg{transition:none!important}}
 
 @media(max-width:850px){.mobile-nav{touch-action:pan-y}}
+
+/* iOS zoomt Eingaben mit einer kleineren berechneten Schriftgröße automatisch heran.
+   16px hält die Web-App beim Bearbeiten im unveränderten Maßstab. */
+@media(max-width:850px){.recipe-dialog-modal .recipe-detail-editor-form input.ingredient-name,.recipe-dialog-modal .recipe-detail-editor-form input.ingredient-quantity{font-size:16px!important}}
+
+/* Zutaten werden wie eine kompakte Erinnerungen-Liste erfasst: eine Zeile pro Zutat,
+   mit einer separat editierbaren Menge am rechten Rand. */
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-list{display:block}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row{grid-template-columns:minmax(0,1fr) minmax(96px,.52fr) 34px;gap:8px;min-height:50px}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name{padding-left:10px;font-weight:500}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity{height:36px;min-height:36px;margin-block:4px;padding:0 10px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--surface-secondary)!important;color:var(--ink);font-size:13px!important;font-weight:600;text-align:right}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name:focus{background:color-mix(in srgb,var(--blue2) 46%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 22%,transparent)}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity:focus{border-color:var(--blue)!important;background:var(--surface)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 22%,transparent)}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row button{align-self:center}
+@media(max-width:390px){.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row{grid-template-columns:minmax(0,1fr) 86px 32px;gap:6px}.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity{padding-inline:7px!important;font-size:12px!important}}
