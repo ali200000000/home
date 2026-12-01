@@ -686,15 +686,6 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 :root[data-theme="draft"] .recipe-search .search,:root[data-theme="draft"] .recipe-search .search::placeholder{color:#ee79ba!important;opacity:1}
 :root[data-theme="draft"] .recipe-search svg{stroke:currentColor!important}
 
-/* One-time app reveal: the finished interface is already rendered below. */
-.app-intro{position:fixed;z-index:200;inset:0;display:grid;place-items:center;overflow:visible;isolation:isolate;background:transparent;color:var(--ink);pointer-events:auto;animation:app-intro-exit .82s .62s cubic-bezier(.22,.61,.36,1) forwards;will-change:transform}
-.app-intro::before{content:'';position:absolute;z-index:0;inset:0;background:var(--paper);animation:app-intro-surface .82s .62s cubic-bezier(.22,.61,.36,1) forwards}
-.app-intro::after{content:'';position:absolute;z-index:0;top:calc(100% - 1px);right:0;left:0;height:18vh;background:linear-gradient(to bottom,var(--paper) 0%,color-mix(in srgb,var(--paper) 76%,transparent) 42%,transparent 100%);pointer-events:none}
-.app-intro span{position:relative;z-index:1;font-family:'Saans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:clamp(56px,12vw,154px);font-weight:700;letter-spacing:-.075em;line-height:1}
-@keyframes app-intro-exit{from{transform:translateY(0)}to{transform:translateY(-116%)} }
-@keyframes app-intro-surface{0%{opacity:1}48%{opacity:.58}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.app-intro{display:none!important;animation:none!important}}
-
 /* Keep the bowl mark, while every visible "mealy" word uses Saans Bold. */
 .brand-lockup{display:inline-flex;align-items:center;gap:8px;color:var(--ink);line-height:1}.brand-logo-symbol{display:block;width:45px;height:42px;overflow:hidden;flex:none}.brand-logo-symbol img{display:block;width:140px;height:auto;max-width:none}.brand-wordmark{font-family:'Saans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:29px;font-weight:700;letter-spacing:-.075em}
 
@@ -702,3 +693,65 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 .theme-mode-row{display:grid;gap:8px}.theme-slider{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:calc(100% + 16px);height:38px;margin-inline:-8px;padding:3px;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);border-radius:999px;background:var(--surface-secondary);box-shadow:inset 0 1px 2px #14211d12}.theme-slider-thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:999px;background:var(--surface);box-shadow:0 1px 4px #14211d20,inset 0 1px 0 #fff;transition:transform .3s cubic-bezier(.2,.9,.25,1.12),background-color .24s ease}.theme-slider[data-theme="dark"] .theme-slider-thumb{transform:translateX(100%)}.theme-slider[data-theme="draft"] .theme-slider-thumb{transform:translateX(200%)}.theme-slider button{position:relative;z-index:1;min-width:0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;line-height:1;transition:color .2s ease,transform .16s ease}.theme-slider button.is-active{color:var(--ink)}.theme-slider button:active{transform:scale(.95)}.theme-slider button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}:root[data-theme="dark"] .theme-slider{background:#1c1f26;border-color:#454b57;box-shadow:inset 0 1px 2px #0007}:root[data-theme="dark"] .theme-slider-thumb{background:#343945;box-shadow:inset 0 1px 0 #ffffff16,0 1px 4px #0008}:root[data-theme="dark"] .theme-slider button.is-active{color:#fff}:root[data-theme="draft"] .theme-slider{background:#d96b9e;border-color:#f2b3d2}:root[data-theme="draft"] .theme-slider-thumb{background:#efccda;box-shadow:inset 0 1px 0 #fff8,0 1px 4px #7b18474a}:root[data-theme="draft"] .theme-slider button{color:#ffe9f2}:root[data-theme="draft"] .theme-slider button.is-active{color:#c73370}
 @media(prefers-reduced-motion:reduce){.theme-slider-thumb,.theme-slider button{transition:none}}
 :root[data-theme="draft"] .sync-trigger{background:#ee79ba!important;border-color:#ee79ba!important;box-shadow:none!important}
+
+/* Die Bearbeitung folgt derselben ruhigen Hierarchie wie die Rezeptansicht.
+   Titel und Zutaten bleiben dabei direkt an Ort und Stelle editierbar. */
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head{display:grid;justify-items:center;gap:16px;min-height:0;padding:0 0 22px;background:var(--surface);text-align:center}
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-editor-photo-icon{width:100%;height:clamp(164px,34vw,212px);border:0;border-radius:13px 13px 0 0;box-shadow:none}
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-name-field{width:100%;max-width:none;padding:0 24px}
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-name-input{min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;text-align:center}
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head>p{margin:0;color:var(--muted);font-size:13px}
+.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-top-actions{top:14px;right:14px}
+.recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{width:38px;height:38px;min-width:38px;min-height:38px;border:0;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 32%,transparent)}
+.recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close:hover{background:color-mix(in srgb,var(--blue) 86%,#000);color:#fff;transform:translateY(-1px)}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form{padding:0}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-time{display:none}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-ingredients{padding:20px 24px 0}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row{grid-template-columns:minmax(0,1fr) minmax(62px,.6fr) 34px;min-height:44px}
+.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name,.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity{height:42px;min-height:42px;background:transparent}
+@media(max-width:600px){.recipe-dialog-modal.editor-modal .recipe-editor-detail-head{padding-bottom:20px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-editor-photo-icon{height:clamp(156px,44vw,198px)}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-name-field{padding-inline:20px}.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .recipe-editor-ingredients{padding-inline:18px}.recipe-dialog-modal.editor-modal .recipe-editor-detail-head .recipe-detail-top-actions{top:12px;right:12px}}
+:root[data-theme="dark"] .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{background:var(--blue);color:#fff}
+:root[data-theme="draft"] .recipe-dialog-modal.editor-modal .detail-icon-button.recipe-detail-close{background:#ee79ba!important;color:#efccda!important}
+
+/*
+ * Copyright (c) 2026 Saivion Hayes
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, and distribute the Software as part of
+ * an application, website, or product, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * Commons Clause Restriction
+ *
+ * You may use this Software, including for any commercial purpose, so long as
+ * you do not sell, sublicense, or redistribute the components themselves, whether
+ * alone, in a bundle, or as a ported version.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+/* Adapted from the ViewToggle component by Saivion Hayes for React/CSS. */
+.recipe-toolbar-actions .recipe-layout-switch{--layout-cell:40px;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;box-sizing:content-box;width:100px;height:var(--layout-cell);margin:0;padding:4px;overflow:hidden;border:0!important;border-radius:calc((var(--layout-cell) + 8px) * .42);background:color-mix(in srgb,var(--surface) 72%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 58%,transparent),0 5px 16px color-mix(in srgb,var(--ink) 12%,transparent)!important;backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);isolation:isolate}
+.recipe-toolbar-actions .recipe-layout-switch::before{display:none}
+.recipe-toolbar-actions .recipe-layout-switch-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 10px) / 2);border-radius:calc(var(--layout-cell) * .42);background:var(--blue);box-shadow:0 3px 10px color-mix(in srgb,var(--blue) 25%,transparent);transform:translateX(0);transition:transform .48s cubic-bezier(.2,.9,.25,1.14),border-radius .32s ease}
+.recipe-toolbar-actions .recipe-layout-switch[data-layout="list"] .recipe-layout-switch-pill{transform:translateX(calc(100% + 2px))}
+.recipe-toolbar-actions .recipe-layout-switch button{position:relative;z-index:1;display:grid;width:auto;height:var(--layout-cell);min-width:0;min-height:var(--layout-cell);padding:0;place-items:center;border:0!important;border-radius:calc(var(--layout-cell) * .42);background:transparent!important;color:var(--muted)!important;box-shadow:none!important;transition:color .2s ease,transform .16s ease}
+.recipe-toolbar-actions .recipe-layout-switch button.active{color:#fff!important}
+.recipe-toolbar-actions .recipe-layout-switch button:not(.active):hover,.recipe-toolbar-actions .recipe-layout-switch button:not(.active):focus-visible{color:var(--ink)!important}
+.recipe-toolbar-actions .recipe-layout-switch button:active{transform:scale(.94)}
+.recipe-toolbar-actions .recipe-layout-switch button svg{width:18px;height:18px;transition:transform .2s ease}
+.recipe-toolbar-actions .recipe-layout-switch button.active svg{transform:scale(1.08)}
+:root[data-theme="dark"] .recipe-toolbar-actions .recipe-layout-switch{background:color-mix(in srgb,#303541 80%,transparent)!important;box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #0006!important}
+:root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch{background:color-mix(in srgb,#efccda 76%,transparent)!important;box-shadow:inset 0 1px 0 #fff8,0 5px 16px #7b18473b!important}
+:root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch-pill{background:#ee79ba;box-shadow:none}
+:root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch button{color:#c73370!important}
+:root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch button.active{color:#efccda!important}
+@media(prefers-reduced-motion:reduce){.recipe-toolbar-actions .recipe-layout-switch-pill,.recipe-toolbar-actions .recipe-layout-switch button,.recipe-toolbar-actions .recipe-layout-switch button svg{transition:none!important}}
