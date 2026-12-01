@@ -760,6 +760,11 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 
 @media(max-width:850px){.mobile-nav{touch-action:pan-y}}
 
+/* Keep the app navigation available while a recipe sheet is open. */
+@media(max-width:850px){
+ .mobile-nav{z-index:40!important}
+}
+
 /* iOS zoomt Eingaben mit einer kleineren berechneten Schriftgröße automatisch heran.
    16px hält die Web-App beim Bearbeiten im unveränderten Maßstab. */
 @media(max-width:850px){.recipe-dialog-modal .recipe-detail-editor-form input.ingredient-name,.recipe-dialog-modal .recipe-detail-editor-form input.ingredient-quantity{font-size:16px!important}}
