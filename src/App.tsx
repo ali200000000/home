@@ -242,6 +242,8 @@ export default function App() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [weekDirection, setWeekDirection] = useState<1 | -1>(1);
   const weekSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dockSwipeStartRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const dockSwipeConsumedRef = useRef(false);
   const [today, setToday] = useState(() => new Date());
   useEffect(() => {
     const refresh = () => setToday(current => localDateKey(current) === localDateKey(new Date()) ? current : new Date());
@@ -979,6 +981,24 @@ export default function App() {
       item.style.zIndex = '';
     });
   };
+  const startDockSwipe = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    dockSwipeStartRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+  const finishDockSwipe = (event: ReactPointerEvent<HTMLElement>) => {
+    const start = dockSwipeStartRef.current;
+    dockSwipeStartRef.current = null;
+    if (!start || start.id !== event.pointerId) return;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 42 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) return;
+    const mobileViews: ViewId[] = ['plan', 'recipes', 'shopping'];
+    const currentIndex = Math.max(0, mobileViews.indexOf(view));
+    const nextIndex = (currentIndex + (deltaX < 0 ? 1 : -1) + mobileViews.length) % mobileViews.length;
+    dockSwipeConsumedRef.current = true;
+    setView(mobileViews[nextIndex]);
+    setTargetDay(null);
+  };
 
   if (import.meta.env.PROD && !supabase) return <div className="shell"><main className="main"><section className="panel auth-panel">
     <div className="brand"><BrandLogo /></div><h1>Supabase noch nicht verbunden</h1>
@@ -1090,7 +1110,7 @@ export default function App() {
         <form className="shopping-add" onSubmit={addShoppingItem}><input aria-label="Manuell hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} placeholder="Manuell hinzufügen" /><button type="submit" aria-label="Manuell hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
       </section>}
     </main>
-    <nav className="mobile-nav" onPointerMove={handleDockPointerMove} onPointerLeave={resetDockPointer}>{(['plan', 'recipes', 'inspiration', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={`mobile-nav-item${view === id ? ' active' : ''}`} onClick={() => { if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}><b className="dock-icon"><NavIcon view={id} /></b>{['Woche', 'Kochbuch', 'Inspiration', 'Liste'][index]}</button>)}</nav>
+    <nav className="mobile-nav" onPointerDown={startDockSwipe} onPointerUp={finishDockSwipe} onPointerCancel={() => { dockSwipeStartRef.current = null; }} onPointerMove={handleDockPointerMove} onPointerLeave={resetDockPointer}>{(['plan', 'recipes', 'inspiration', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={`mobile-nav-item${view === id ? ' active' : ''}`} onClick={() => { if (dockSwipeConsumedRef.current) { dockSwipeConsumedRef.current = false; return; } if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}><b className="dock-icon"><NavIcon view={id} /></b>{['Woche', 'Kochbuch', 'Inspiration', 'Liste'][index]}</button>)}</nav>
 
     {receiptOpen && <div className="receipt-backdrop" role="presentation" onClick={() => setReceiptOpen(false)}><section className="receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-title" onClick={event => event.stopPropagation()}>
       <div className="receipt-printer" aria-hidden="true"><span /><i /><span /></div>

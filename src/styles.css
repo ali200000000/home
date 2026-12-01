@@ -755,3 +755,5 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 :root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch button{color:#c73370!important}
 :root[data-theme="draft"] .recipe-toolbar-actions .recipe-layout-switch button.active{color:#efccda!important}
 @media(prefers-reduced-motion:reduce){.recipe-toolbar-actions .recipe-layout-switch-pill,.recipe-toolbar-actions .recipe-layout-switch button,.recipe-toolbar-actions .recipe-layout-switch button svg{transition:none!important}}
+
+@media(max-width:850px){.mobile-nav{touch-action:pan-y}}
