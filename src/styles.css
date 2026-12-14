@@ -790,3 +790,69 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity:focus{border-color:var(--blue)!important;background:var(--surface)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 22%,transparent)}
 .recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row button{align-self:center}
 @media(max-width:390px){.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row{grid-template-columns:minmax(0,1fr) 86px 32px;gap:6px}.recipe-dialog-modal.editor-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity{padding-inline:7px!important;font-size:12px!important}}
+
+/* Allo · Alltag: friendly titles, clear cards and calm, readable lists. */
+@font-face{
+  font-family:'Allo';
+  src:url('/AlloVariableFriendly.woff2') format('woff2');
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+:root{--app-font:'Allo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body,button,input,textarea,select{font-family:var(--app-font)!important}
+body{font-size:16px;font-weight:450;letter-spacing:-.012em}
+:is(h1,h2,h3,h4,h5,h6,.weekday-title strong,.recipe-name-input,.sync-people-heading,.brand-wordmark){font-family:var(--app-font)!important;letter-spacing:-.055em}
+:is(h1,.top h1,.login-panel h1,.welcome-panel h1){font-weight:750!important}
+:is(h2,.sectionhead h2,.recipe-teaser h3,.modal h2){font-weight:750!important}
+:is(.recipe-copy h3,.mealinfo h3,.weekday-meal,.recipe-name-input){font-weight:650!important}
+:is(.item,.shopping-group-item,.ingredient,.recipe-copy p,.mealinfo p){font-weight:560}
+.brand-wordmark{font-size:29px;font-weight:800!important;letter-spacing:-.075em}
+
+/* Kochbuch-Kacheln: das Foto steht für sich, Titel und Zutaten bleiben klar lesbar darunter. */
+.recipe-layout-card .recipe-card-reveal{
+  height:auto;
+  overflow:hidden;
+  border:0;
+  border-radius:18px;
+  background:var(--surface);
+  box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 8%,transparent);
+}
+.recipe-layout-card .recipe-card-open{height:auto}
+.recipe-layout-card .recipe-art-solid{
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:auto;
+  min-height:0;
+  aspect-ratio:4 / 3;
+  background:var(--surface-secondary)!important;
+}
+.recipe-layout-card .recipe-art-solid img{object-fit:cover}
+.recipe-layout-card .recipe-card-gradient{display:none}
+.recipe-layout-card .recipe-card-reveal-copy{
+  position:static;
+  padding:13px 14px 15px;
+  color:var(--ink);
+  background:var(--surface);
+}
+.recipe-layout-card .recipe-card-reveal-copy h3{
+  margin:0;
+  color:var(--ink);
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-.045em;
+  line-height:1.12;
+}
+.recipe-layout-card .recipe-card-reveal-copy p{
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:500;
+}
+@media(max-width:570px){
+  .recipe-layout-card .recipe-card-reveal{border-radius:16px}
+  .recipe-layout-card .recipe-card-reveal-copy{padding:11px 12px 13px}
+  .recipe-layout-card .recipe-card-reveal-copy h3{font-size:16px}
+  .recipe-layout-card .recipe-card-reveal-copy p{font-size:12px}
+}
