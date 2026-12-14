@@ -30,6 +30,21 @@ const monthShort = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug
 const colors = ['#b5c5e8', '#ffb28f', '#aec8fb', '#eca9c4', '#c9b99f', '#b4b6c2'];
 const shoppingCategoryOrder = ['Obst & Gemüse', 'Kühlregal', 'Vorrat', 'Sonstiges'];
 const BrandLogo = ({ loginIcon = false }: { loginIcon?: boolean }) => <span className="brand-lockup" aria-label="mealy"><span className={`brand-logo-symbol${loginIcon ? ' brand-logo-app-icon' : ''}`} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}${loginIcon ? 'mealy-app-icon-cropped.png' : 'mealy-logo.png'}`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
+const LoginConstellation = () => <svg className="login-constellation" viewBox="0 0 310 240" aria-hidden="true" focusable="false">
+  <ellipse className="login-constellation-orbit login-constellation-orbit-one" cx="155" cy="119" rx="106" ry="66" />
+  <ellipse className="login-constellation-orbit login-constellation-orbit-two" cx="155" cy="119" rx="70" ry="108" transform="rotate(-31 155 119)" />
+  <circle className="login-constellation-halo" cx="155" cy="119" r="54" />
+  <circle className="login-constellation-core" cx="155" cy="119" r="42" />
+  <path className="login-constellation-bowl" d="M132 108h46c-2 22-11 32-23 32s-21-10-23-32Z" />
+  <path className="login-constellation-bowl-line" d="M128 104h54M146 96h18" />
+  <g className="login-constellation-token login-constellation-lemon"><circle cx="72" cy="86" r="19" /><path d="M68 76c8 2 12 8 12 15" /></g>
+  <g className="login-constellation-token login-constellation-tomato"><circle cx="228" cy="64" r="18" /><path d="m228 47 4 7 8 1-6 5 1 8-7-4-7 4 1-8-6-5 8-1 2-7Z" /></g>
+  <g className="login-constellation-token login-constellation-cart"><rect x="59" y="155" width="35" height="27" rx="9" /><path d="M65 162h24l-3 10H68l-3-14h-6M70 178h.01M84 178h.01" /></g>
+  <g className="login-constellation-token login-constellation-leaf"><path d="M224 155c18-8 29-1 30 3-4 15-18 22-32 18-4-8-3-15 2-21Z" /><path d="m222 176 25-18" /></g>
+  <circle className="login-constellation-spark login-constellation-spark-one" cx="111" cy="41" r="5" />
+  <circle className="login-constellation-spark login-constellation-spark-two" cx="254" cy="121" r="4" />
+  <path className="login-constellation-spark login-constellation-spark-three" d="m107 184 4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8Z" />
+</svg>;
 type ViewId = 'plan' | 'recipes' | 'shopping';
 type RecipeLayout = 'list' | 'card';
 const NavIcon = ({ view }: { view: ViewId }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -296,6 +311,7 @@ export default function App() {
   const [recipeSaving, setRecipeSaving] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
+  const [loginStep, setLoginStep] = useState<'welcome' | 'form'>('welcome');
   const [displayName, setDisplayName] = useState('');
   const [onlineUsers, setOnlineUsers] = useState<{ id: string; name: string }[]>([]);
   const [email, setEmail] = useState('');
@@ -1062,19 +1078,24 @@ export default function App() {
 
   if (supabase && !authReady) return <div className="shell auth-shell"><main className="main auth-main"><span className="auth-restore" role="status">Bitte einen Moment …</span></main></div>;
 
-  if (supabase && !session) return <div className="shell auth-shell"><main className="main auth-main"><section className="auth-panel login-panel">
-    <div className="login-intro">
+  if (supabase && !session) return <div className="shell auth-shell"><main className="main auth-main"><section className={`auth-panel login-panel login-panel-${loginStep}`}>
+    {loginStep === 'welcome' ? <div className="login-intro login-welcome-intro">
       <div className="brand login-brand"><BrandLogo loginIcon /></div>
+      <LoginConstellation />
       <p className="login-eyebrow">Gemeinsam planen</p>
-      <h1>Willkommen zurück</h1>
-      <p className="login-copy">Melde dich an und plane die nächsten Lieblingsgerichte.</p>
-    </div>
-    <form className="auth-form" onSubmit={signIn}>
-      <label>Dein Name<input type="text" autoComplete="nickname" maxLength={40} required value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="z. B. Alex" /></label>
-      <label>E-Mail-Adresse<input type="email" autoComplete="username" required value={email} onChange={event => { const value = event.target.value; setEmail(value); const savedName = localStorage.getItem(`komiDisplayName:${value.trim().toLocaleLowerCase('de-DE')}`); if (savedName) setDisplayName(savedName); }} /></label>
-      <label>Passwort<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      <button className="login-submit" type="submit" aria-label="Anmelden"><span aria-hidden="true">→</span></button>
-    </form>{authError && <p role="alert" className="error-message">{authError}</p>}
+      <h1>Willkommen bei mealy</h1>
+      <p className="login-copy">Plant eure Lieblingsgerichte und behaltet den Haushalt ganz entspannt im Blick.</p>
+      <button className="login-start-button" type="button" onClick={() => setLoginStep('form')}>Los geht’s <b aria-hidden="true">→</b></button>
+    </div> : <div className="login-form-step">
+      <button className="login-back-button" type="button" onClick={() => setLoginStep('welcome')} aria-label="Zurück zur Startseite">← <span>Zurück</span></button>
+      <div className="login-form-heading"><div className="brand login-brand"><BrandLogo loginIcon /></div><h1>Willkommen zurück</h1><p>Melde dich an und plane die nächsten Lieblingsgerichte.</p></div>
+      <form className="auth-form" onSubmit={signIn}>
+        <label>Dein Name<input type="text" autoComplete="nickname" maxLength={40} required value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="z. B. Alex" /></label>
+        <label>E-Mail-Adresse<input type="email" autoComplete="username" required value={email} onChange={event => { const value = event.target.value; setEmail(value); const savedName = localStorage.getItem(`komiDisplayName:${value.trim().toLocaleLowerCase('de-DE')}`); if (savedName) setDisplayName(savedName); }} /></label>
+        <label>Passwort<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+        <button className="login-submit" type="submit"><span>Anmelden</span><b aria-hidden="true">→</b></button>
+      </form>{authError && <p role="alert" className="error-message">{authError}</p>}
+    </div>}
   </section></main></div>;
   if (supabase && session && !loaded) return <div className="shell loading-shell" aria-busy="true">
     <aside className="sidebar loading-sidebar" aria-hidden="true"><i className="skeleton skeleton-brand" /><div className="loading-nav">{Array.from({ length: 4 }, (_, index) => <i className="skeleton skeleton-nav-item" key={index} />)}</div></aside>

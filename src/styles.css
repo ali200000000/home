@@ -893,3 +893,132 @@ body{font-size:16px;font-weight:450;letter-spacing:-.012em}
 .recipe-search:focus-within{border-color:color-mix(in srgb,var(--blue) 32%,transparent)!important;background:var(--surface-secondary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 14%,transparent)!important}
 .login-panel .auth-form input{height:48px;padding:0 14px;border-radius:14px!important}
 .recipe-editor-detail-head .recipe-name-input{padding-inline:14px!important}
+
+/* Anmelden: eine freundliche Welcome-Fläche mit eigener Mealy-Konstellation. */
+.auth-main{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:clamp(34px,7vh,78px) 24px calc(44px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--lime) 46%,transparent),transparent 20%),
+    radial-gradient(circle at 5% 82%,color-mix(in srgb,var(--blue2) 75%,transparent),transparent 27%),
+    radial-gradient(circle at 96% 10%,color-mix(in srgb,#f7d0bd 56%,transparent),transparent 30%),
+    var(--paper);
+}
+.auth-main::before{width:clamp(250px,36vw,430px);top:-190px;right:-130px;background:color-mix(in srgb,#ffe4d7 82%,transparent)}
+.auth-main::after{width:clamp(155px,22vw,270px);bottom:-95px;left:-80px;background:color-mix(in srgb,var(--blue2) 54%,transparent)}
+.login-panel{
+  width:min(100%,456px);
+  margin:0;
+  padding:0!important;
+  overflow:visible;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.login-panel .login-intro{display:grid;justify-items:center;margin:0;text-align:center}
+.login-panel .login-brand{margin:0 0 14px!important}
+.login-panel .login-brand .brand-lockup{gap:8px}
+.login-panel .login-brand .brand-logo-app-icon{width:57px;height:57px;border-radius:16px;box-shadow:0 8px 19px color-mix(in srgb,var(--ink) 16%,transparent)}
+.login-panel .login-brand .brand-wordmark{font-size:27px}
+.login-constellation{display:block;width:min(286px,76vw);height:auto;margin:0 auto 10px;overflow:visible}
+.login-constellation-orbit{fill:none;stroke:color-mix(in srgb,var(--blue) 25%,#fff);stroke-width:1.4}
+.login-constellation-orbit-two{stroke:color-mix(in srgb,var(--green) 42%,#fff)}
+.login-constellation-halo{fill:color-mix(in srgb,#fff 58%,transparent)}
+.login-constellation-core{fill:var(--lime);stroke:var(--ink);stroke-width:2.4}
+.login-constellation-bowl{fill:var(--ink)}
+.login-constellation-bowl-line{fill:none;stroke:var(--ink);stroke-width:3.3;stroke-linecap:round}
+.login-constellation-token{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.login-constellation-lemon circle{fill:#ffe36e}.login-constellation-lemon path{fill:none;stroke:var(--green)}
+.login-constellation-tomato circle{fill:#ffa38a}.login-constellation-tomato path{fill:var(--green)}
+.login-constellation-cart rect{fill:var(--blue2)}.login-constellation-cart path{fill:none}
+.login-constellation-leaf path:first-child{fill:#9dcf83}.login-constellation-leaf path:last-child{fill:none}
+.login-constellation-spark{fill:var(--blue)}.login-constellation-spark-three{fill:var(--coral)}
+.login-eyebrow{margin:0 0 7px!important;color:var(--blue)!important;font-size:11px!important;letter-spacing:.14em}
+.login-panel h1{font-size:clamp(32px,7vw,40px);font-weight:690!important;line-height:1.02}
+.login-copy{max-width:315px;margin:9px 0 24px!important;font-size:15px!important;line-height:1.42}
+.login-panel .auth-form{
+  gap:13px;
+  padding:20px;
+  border:1px solid color-mix(in srgb,#fff 84%,var(--line));
+  border-radius:26px;
+  background:color-mix(in srgb,var(--surface) 89%,transparent);
+  box-shadow:0 16px 34px color-mix(in srgb,var(--ink) 8%,transparent),inset 0 1px 0 #ffffffb8;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.login-panel .auth-form label{gap:6px;font-size:12px;font-weight:700}
+.login-panel .auth-form input{height:48px;padding:0 14px;border-radius:13px!important;background:var(--surface-secondary)!important}
+.login-panel .login-submit{
+  justify-self:stretch;
+  width:100%;
+  min-height:54px;
+  height:54px;
+  margin-top:5px;
+  padding:0 19px 0 22px;
+  border-radius:999px;
+  background:var(--blue);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:16px;
+  font-weight:720;
+  box-shadow:0 10px 22px color-mix(in srgb,var(--blue) 29%,transparent);
+}
+.login-panel .login-submit b{font-size:23px;font-weight:450;line-height:1;transition:transform .18s ease}
+.login-panel .login-submit:hover{background:var(--blue);filter:brightness(1.06);transform:translateY(-2px)}
+.login-panel .login-submit:hover b{transform:translateX(3px)}
+.login-panel .login-submit:active{transform:scale(.98)}
+.login-welcome-intro{min-height:min(690px,calc(100dvh - 112px));align-content:center}
+.login-welcome-intro .login-copy{max-width:330px;margin-bottom:28px!important}
+.login-start-button{
+  width:min(100%,270px);
+  justify-self:center;
+  min-height:56px;
+  padding:0 21px 0 25px;
+  border-radius:999px;
+  background:var(--blue);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  font-size:17px;
+  font-weight:720;
+  box-shadow:0 12px 24px color-mix(in srgb,var(--blue) 29%,transparent);
+}
+.login-start-button b{font-size:25px;font-weight:450;line-height:1;transition:transform .18s ease}
+.login-start-button:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.login-start-button:hover b{transform:translateX(3px)}
+.login-form-step{width:100%}
+.login-back-button{display:flex;align-items:center;gap:6px;margin:0 0 23px;padding:7px 0;background:transparent;color:var(--muted);font-size:14px;font-weight:650}
+.login-back-button:hover{color:var(--ink);transform:translateX(-2px)}
+.login-form-heading{text-align:center;margin:0 0 27px}
+.login-form-heading .login-brand{margin:0 0 23px!important}
+.login-form-heading .brand-lockup{flex-direction:row;gap:9px}
+.login-form-heading .brand-logo-app-icon{width:43px!important;height:43px!important;border-radius:13px!important}
+.login-form-heading .brand-wordmark{font-size:25px!important}
+.login-form-heading h1{margin:0!important}
+.login-form-heading p{max-width:310px;margin:9px auto 0;color:var(--muted);font-size:14px;line-height:1.45}
+:root[data-theme="dark"] .auth-main{background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--lime) 23%,transparent),transparent 20%),radial-gradient(circle at 5% 82%,color-mix(in srgb,var(--blue2) 38%,transparent),transparent 27%),var(--paper)}
+:root[data-theme="dark"] .login-panel .auth-form{border-color:color-mix(in srgb,#fff 13%,transparent);background:color-mix(in srgb,var(--surface) 86%,transparent);box-shadow:0 16px 34px #0005,inset 0 1px 0 #ffffff0d}
+:root[data-theme="dark"] .login-constellation-halo{fill:#ffffff0e}:root[data-theme="dark"] .login-constellation-orbit{stroke:#ffffff35}
+@media(max-width:520px){
+  .auth-main{padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+  .login-panel .login-brand{margin-bottom:8px!important}
+  .login-panel .login-brand .brand-logo-app-icon{width:45px;height:45px;border-radius:14px}
+  .login-panel .login-brand .brand-wordmark{font-size:23px}
+  .login-constellation{width:min(210px,65vw);margin-bottom:0}
+  .login-panel h1{font-size:33px}
+  .login-copy{margin-bottom:16px!important;font-size:14px!important}
+  .login-panel .auth-form{gap:10px;padding:15px 16px 16px;border-radius:23px}
+  .login-panel .auth-form input{height:44px}
+  .login-panel .login-submit{min-height:50px;height:50px}
+  .login-welcome-intro{min-height:calc(100dvh - 84px)}
+  .login-welcome-intro .login-copy{margin-bottom:22px!important}
+  .login-form-heading{margin-bottom:22px}
+  .login-form-heading .login-brand{margin-bottom:18px!important}
+}
