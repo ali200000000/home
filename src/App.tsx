@@ -29,7 +29,7 @@ const defaults: Recipe[] = [
 const dayNames = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const monthShort = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
 const colors = ['#b5c5e8', '#ffb28f', '#aec8fb', '#eca9c4', '#c9b99f', '#b4b6c2'];
-const BrandLogo = () => <span className="brand-lockup" aria-label="mealy"><span className="brand-logo-symbol" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}mealy-logo.png`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
+const BrandLogo = ({ loginIcon = false }: { loginIcon?: boolean }) => <span className="brand-lockup" aria-label="mealy"><span className={`brand-logo-symbol${loginIcon ? ' brand-logo-app-icon' : ''}`} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}${loginIcon ? 'mealy-app-icon-cropped.png' : 'mealy-logo.png'}`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
 type ViewId = 'plan' | 'recipes' | 'inspiration' | 'shopping';
 type RecipeLayout = 'list' | 'card';
 const NavIcon = ({ view }: { view: ViewId }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -1037,6 +1037,12 @@ export default function App() {
   if (supabase && !authReady) return <div className="shell auth-shell"><main className="main auth-main"><span className="auth-restore" role="status">Bitte einen Moment …</span></main></div>;
 
   if (supabase && !session) return <div className="shell auth-shell"><main className="main auth-main"><section className="auth-panel login-panel">
+    <div className="login-intro">
+      <div className="brand login-brand"><BrandLogo loginIcon /></div>
+      <p className="login-eyebrow">Gemeinsam planen</p>
+      <h1>Willkommen zurück</h1>
+      <p className="login-copy">Melde dich an und plane die nächsten Lieblingsgerichte.</p>
+    </div>
     <form className="auth-form" onSubmit={signIn}>
       <label>Dein Name<input type="text" autoComplete="nickname" maxLength={40} required value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="z. B. Alex" /></label>
       <label>E-Mail-Adresse<input type="email" autoComplete="username" required value={email} onChange={event => { const value = event.target.value; setEmail(value); const savedName = localStorage.getItem(`komiDisplayName:${value.trim().toLocaleLowerCase('de-DE')}`); if (savedName) setDisplayName(savedName); }} /></label>

@@ -356,7 +356,7 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 .recipe-week-picker-caption b{max-width:100%;overflow:hidden;font-size:15px;font-weight:750;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap}
 .recipe-week-picker-caption span{color:var(--muted);font-size:13px;font-weight:650}
 .recipe-week-picker{position:fixed;width:0;height:0}
-.recipe-week-picker-center{position:absolute;left:-38px;top:-38px;display:grid;place-items:center;width:76px;height:76px;overflow:hidden;border:3px solid #fff;border-radius:24px;color:#fff;box-shadow:0 12px 30px #14211d33;animation:picker-center-in .38s cubic-bezier(.34,1.56,.64,1) backwards;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .24s}
+.recipe-week-picker-center{position:absolute;left:-38px;top:-38px;display:grid;place-items:center;width:76px;height:76px;overflow:hidden;border:0;border-radius:24px;color:#fff;box-shadow:0 12px 30px #14211d33;animation:picker-center-in .38s cubic-bezier(.34,1.56,.64,1) backwards;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .24s}
 .recipe-week-picker-center.is-aiming{transform:scale(.86)}
 .recipe-week-picker-center img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .recipe-week-picker-center svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -604,6 +604,33 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{font-size:16px!i
 :root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-close,:root[data-theme="dark"] .detail-icon-button{background:#343944;color:#eef1fa}:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-close:hover,:root[data-theme="dark"] .detail-icon-button:hover{background:#42495a;color:#fff}:root[data-theme="dark"] .recipe-editor-detail-head .recipe-editor-photo-icon{background:#2d3341;color:var(--blue)}
 :root[data-theme="dark"] .recipe-editor-detail-head .recipe-name-input:focus,:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name:focus,:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity:focus{background:#303746;box-shadow:0 0 0 2px #aebeff3d}:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-name:hover,:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row input.ingredient-quantity:hover{background:#2b303a}:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row,:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .recipe-editor-time{border-color:var(--line)}:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row button{color:#b4bbc9}:root[data-theme="dark"] .recipe-dialog-modal .recipe-detail-editor-form .ingredient-edit-row button:hover{background:#363c48;color:#fff}:root[data-theme="dark"] .recipe-detail-icon{border-color:#ffffff28;box-shadow:0 7px 18px #0006}
 :root[data-theme="dark"] .inspiration-surface{border-color:#444b57;background:radial-gradient(ellipse at 50% 46%,#303540 0%,#15171c 70%)}:root[data-theme="dark"] .inspiration-tile{border-color:#ffffff1c;box-shadow:0 12px 34px #0008}:root[data-theme="dark"] .inspiration-hint{border-color:#ffffff20;background:#242933e6;color:var(--muted)}
+
+/* Anmelden: dieselbe ruhige, freundliche Formsprache wie die App-Oberflächen. */
+.auth-shell{background:var(--paper)}
+.auth-main{position:relative;overflow:hidden;background:radial-gradient(circle at 14% 16%,color-mix(in srgb,var(--blue2) 65%,transparent),transparent 26%),radial-gradient(circle at 86% 82%,color-mix(in srgb,var(--lime) 46%,transparent),transparent 30%),var(--paper)}
+.auth-main::before,.auth-main::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.auth-main::before{width:clamp(190px,24vw,330px);aspect-ratio:1;background:color-mix(in srgb,var(--blue2) 55%,transparent);top:-112px;right:-105px}
+.auth-main::after{width:clamp(110px,16vw,190px);aspect-ratio:1;background:color-mix(in srgb,var(--lime) 70%,transparent);bottom:-56px;left:-48px}
+.login-panel{width:min(100%,464px);padding:36px!important;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:0 18px 52px color-mix(in srgb,var(--ink) 12%,transparent)}
+.login-panel::before,.login-panel::after{display:none}
+.login-intro{margin-bottom:35px}
+.login-panel .login-brand{justify-content:center;margin:0 0 42px!important;color:var(--ink)}
+.login-panel .login-brand .brand-lockup{flex-direction:column;gap:12px;text-align:center}
+.login-panel .login-brand .brand-logo-symbol{display:grid;width:64px;height:64px;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--blue) 18%,transparent);border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--blue2) 86%,#fff),color-mix(in srgb,var(--lime) 46%,#fff));box-shadow:inset 0 1px 0 #ffffffb8,0 7px 16px color-mix(in srgb,var(--ink) 12%,transparent)}
+.login-panel .login-brand .brand-logo-symbol img{width:200px;height:auto;max-width:none}
+.login-panel .login-brand .brand-logo-app-icon{width:70px;height:70px;overflow:hidden;border:0;border-radius:20px;background:transparent;box-shadow:0 6px 12px color-mix(in srgb,var(--ink) 16%,transparent)}
+.login-panel .login-brand .brand-logo-app-icon img{width:100%!important;height:100%;object-fit:cover;transform:scale(1.07)}
+.login-panel .login-brand .brand-wordmark{font-size:30px;line-height:1}
+.login-eyebrow{margin:0 0 9px!important;color:var(--blue)!important;font-size:11px!important;font-weight:800;letter-spacing:.12em;line-height:1.2;text-transform:uppercase}
+.login-panel h1{margin:0!important;color:var(--ink);font-size:clamp(30px,6vw,38px);font-weight:800;letter-spacing:-.055em;line-height:1.04}
+.login-copy{max-width:300px;margin:12px 0 0!important;color:var(--muted)!important;font-size:14px!important;line-height:1.55}
+.login-panel .auth-form{gap:23px}
+.login-panel .auth-form label{font-size:13px;font-weight:700}
+.login-panel .login-submit{width:52px;height:52px;margin-top:15px;border:0;background:var(--blue);color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--blue) 28%,transparent)}
+.login-panel .login-submit:hover{background:var(--blue);filter:brightness(1.08);transform:translateY(-2px)}
+.login-panel .login-submit:active{transform:scale(.96)}
+@media(max-width:520px){.auth-main{padding:28px 20px calc(44px + env(safe-area-inset-bottom))}.login-panel{padding:30px 24px!important;border-radius:22px}.login-panel .login-brand{margin-bottom:34px!important}.login-intro{margin-bottom:30px}}
+:root[data-theme="dark"] .login-panel{background:var(--surface);border-color:var(--line);box-shadow:0 20px 54px #0006}:root[data-theme="dark"] .auth-main::before{background:color-mix(in srgb,var(--blue2) 75%,transparent)}:root[data-theme="dark"] .auth-main::after{background:color-mix(in srgb,var(--lime) 45%,transparent)}
 :root[data-theme="dark"] .welcome-main{background:radial-gradient(circle at 50% 18%,#30395880,transparent 42%),var(--paper)}:root[data-theme="dark"] .welcome-marquee span{border-color:#ffffff1c;background:#252a34;color:var(--ink);box-shadow:none}:root[data-theme="dark"] .welcome-marquee-reverse span{background:#303958;color:#c3cdff}
 
 /* A separate, saved work surface for upcoming visual experiments. */
