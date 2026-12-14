@@ -12,4 +12,5 @@ export type SharedAppData = {
   plans: Record<string, number[]>;
   lockedDays: Record<string, true>;
   items: { name: string; done: boolean; key?: string; auto?: boolean; qty?: string; cat?: string }[];
+  drugstoreItems: { name: string; done: boolean; key?: string }[];
 };

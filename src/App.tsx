@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import './styles.css';
 import { supabase, type SharedAppData } from './supabase';
-import InspirationGrid from './InspirationGrid';
 
 type Recipe = {
   id: number;
@@ -29,14 +28,14 @@ const defaults: Recipe[] = [
 const dayNames = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const monthShort = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
 const colors = ['#b5c5e8', '#ffb28f', '#aec8fb', '#eca9c4', '#c9b99f', '#b4b6c2'];
+const shoppingCategoryOrder = ['Obst & Gemüse', 'Kühlregal', 'Vorrat', 'Sonstiges'];
 const BrandLogo = ({ loginIcon = false }: { loginIcon?: boolean }) => <span className="brand-lockup" aria-label="mealy"><span className={`brand-logo-symbol${loginIcon ? ' brand-logo-app-icon' : ''}`} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}${loginIcon ? 'mealy-app-icon-cropped.png' : 'mealy-logo.png'}`} alt="" /></span><span className="brand-wordmark">mealy</span></span>;
-type ViewId = 'plan' | 'recipes' | 'inspiration' | 'shopping';
+type ViewId = 'plan' | 'recipes' | 'shopping';
 type RecipeLayout = 'list' | 'card';
 const NavIcon = ({ view }: { view: ViewId }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   {view === 'plan' && <><rect x="3.5" y="5.5" width="17" height="15" rx="2" /><path d="M7.5 3.5v4M16.5 3.5v4M3.5 9.5h17M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 16.5h.01M12 16.5h.01" /></>}
   {view === 'recipes' && <><path d="M6 3.5v7M3.5 3.5v4a2.5 2.5 0 0 0 5 0v-4M6 10v10.5M13.5 3.5v17M13.5 3.5c2.8 2.4 3.8 5.6 3.1 8.5H13.5" /></>}
   {view === 'shopping' && <><path d="m3.5 6 1.5 1.5L7.5 5M10 6h10M3.5 12l1.5 1.5L7.5 11M10 12h10M3.5 18l1.5 1.5L7.5 17M10 18h10" /></>}
-  {view === 'inspiration' && <><path d="m12 2.5 2.3 6.2 6.2 2.3-6.2 2.3-2.3 6.2-2.3-6.2-6.2-2.3 6.2-2.3L12 2.5Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></>}
 </svg>;
 const RecipeLayoutIcon = ({ layout }: { layout: RecipeLayout }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   {layout === 'list' && <><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/><path d="M9 6h10M9 12h10M9 18h10"/></>}
@@ -150,7 +149,7 @@ function mergeLockedDays(base: Record<string, true> = {}, local: Record<string, 
 }
 const toSharedData = (raw: unknown): SharedAppData => {
   const next = (raw || {}) as Partial<SharedAppData>;
-  return { recipes: Array.isArray(next.recipes) ? next.recipes : defaults, plans: next.plans || {}, lockedDays: next.lockedDays || {}, items: Array.isArray(next.items) ? next.items : [] };
+  return { recipes: Array.isArray(next.recipes) ? next.recipes : defaults, plans: next.plans || {}, lockedDays: next.lockedDays || {}, items: Array.isArray(next.items) ? next.items : [], drugstoreItems: Array.isArray(next.drugstoreItems) ? next.drugstoreItems : [] };
 };
 function mergeSharedData(base: SharedAppData, local: SharedAppData, remote: SharedAppData): SharedAppData {
   return {
@@ -158,6 +157,7 @@ function mergeSharedData(base: SharedAppData, local: SharedAppData, remote: Shar
     plans: mergePlans(base.plans, local.plans, remote.plans),
     lockedDays: mergeLockedDays(base.lockedDays, local.lockedDays, remote.lockedDays),
     items: mergeKeyedArrays(base.items as unknown as Record<string, unknown>[], local.items as unknown as Record<string, unknown>[], remote.items as unknown as Record<string, unknown>[], (item, index) => String(item.key || `legacy:${item.name}:${index}`)) as unknown as Item[],
+    drugstoreItems: mergeKeyedArrays(base.drugstoreItems, local.drugstoreItems, remote.drugstoreItems, (item, index) => String(item.key || `legacy:${item.name}:${index}`)),
   };
 }
 
@@ -199,7 +199,7 @@ function nearestArcItem(layout: ArcLayout, x: number, y: number): number | null 
 export default function App() {
   const [view, setView] = useState<ViewId>(() => {
     const savedView = initial<string>('tellerView', 'plan');
-    return (['plan', 'recipes', 'inspiration', 'shopping'] as const).includes(savedView as ViewId) ? savedView as ViewId : 'plan';
+    return (['plan', 'recipes', 'shopping'] as const).includes(savedView as ViewId) ? savedView as ViewId : 'plan';
   });
   useEffect(() => { localStorage.setItem('tellerView', view); }, [view]);
   const [recipeLayout, setRecipeLayout] = useState<RecipeLayout>(() => {
@@ -207,19 +207,11 @@ export default function App() {
     return (['list', 'card'] as const).includes(savedLayout as RecipeLayout) ? savedLayout as RecipeLayout : 'card';
   });
   useEffect(() => { localStorage.setItem('tellerRecipeLayout', recipeLayout); }, [recipeLayout]);
-  useEffect(() => {
-    const mobileQuery = window.matchMedia('(max-width: 850px)');
-    const keepMobileOnAvailableView = () => {
-      if (mobileQuery.matches) setView(current => current === 'inspiration' ? 'plan' : current);
-    };
-    keepMobileOnAvailableView();
-    mobileQuery.addEventListener('change', keepMobileOnAvailableView);
-    return () => mobileQuery.removeEventListener('change', keepMobileOnAvailableView);
-  }, []);
   const [recipes, setRecipes] = useState<Recipe[]>(() => initial('tellerRecipes', defaults));
   const [plans, setPlans] = useState<Record<string, number[]>>(() => initial('tellerPlans', {}));
   const [lockedDays, setLockedDays] = useState<Record<string, true>>(() => initial('tellerLockedDays', {}));
   const [items, setItems] = useState<Item[]>(() => initial('tellerList', []));
+  const [drugstoreItems, setDrugstoreItems] = useState<Pick<Item, 'name' | 'done' | 'key'>[]>(() => initial('tellerDrugstoreList', []));
   const [query, setQuery] = useState('');
   const [recipeFilter, setRecipeFilter] = useState('Alle');
   const [filterOpen, setFilterOpen] = useState(false);
@@ -238,6 +230,9 @@ export default function App() {
     localStorage.setItem('tellerTheme', theme);
   }, [theme]);
   const [newItem, setNewItem] = useState('');
+  const [newDrugstoreItem, setNewDrugstoreItem] = useState('');
+  const [shoppingMode, setShoppingMode] = useState(() => initial('tellerShoppingMode', false));
+  useEffect(() => { localStorage.setItem('tellerShoppingMode', JSON.stringify(shoppingMode)); }, [shoppingMode]);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [weekOffset, setWeekOffset] = useState(0);
   const [weekDirection, setWeekDirection] = useState<1 | -1>(1);
@@ -302,7 +297,7 @@ export default function App() {
   const [syncMenuOpen, setSyncMenuOpen] = useState(false);
   const syncTriggerRef = useRef<HTMLButtonElement>(null);
   const syncMenuRef = useRef<HTMLDivElement>(null);
-  const currentDataRef = useRef(JSON.stringify({ recipes, plans, lockedDays, items }));
+  const currentDataRef = useRef(JSON.stringify({ recipes, plans, lockedDays, items, drugstoreItems }));
   const persistedDataRef = useRef<string | null>(null);
   // Versionsnummer der Datenbankzeile; null = Zeile existiert noch nicht.
   const versionRef = useRef<number | null>(null);
@@ -342,6 +337,7 @@ export default function App() {
     setPlans(data.plans);
     setLockedDays(data.lockedDays);
     setItems(data.items as Item[]);
+    setDrugstoreItems(data.drugstoreItems);
   };
   // Speichert nur, wenn die Zeile noch die bekannte Version hat. Hat jemand anderes
   // zwischendurch gespeichert, werden beide Stände zusammengeführt und erneut gespeichert.
@@ -476,7 +472,7 @@ export default function App() {
           persistedDataRef.current = currentDataRef.current;
         } else {
           versionRef.current = null;
-          persistedDataRef.current = JSON.stringify({ recipes: defaults, plans: {}, lockedDays: {}, items: [] });
+          persistedDataRef.current = JSON.stringify({ recipes: defaults, plans: {}, lockedDays: {}, items: [], drugstoreItems: [] });
         }
       } catch (error) {
         if (cancelled) return;
@@ -508,7 +504,7 @@ export default function App() {
 
   useEffect(() => {
     if (!loaded || loadFailed) return;
-    const snapshot: SharedAppData = { recipes, plans, lockedDays, items };
+    const snapshot: SharedAppData = { recipes, plans, lockedDays, items, drugstoreItems };
     const serialized = JSON.stringify(snapshot);
     currentDataRef.current = serialized;
     const client = supabase;
@@ -517,6 +513,7 @@ export default function App() {
       localStorage.setItem('tellerPlans', JSON.stringify(plans));
       localStorage.setItem('tellerLockedDays', JSON.stringify(lockedDays));
       localStorage.setItem('tellerList', JSON.stringify(items));
+      localStorage.setItem('tellerDrugstoreList', JSON.stringify(drugstoreItems));
       return;
     }
     if (persistedDataRef.current === null) {
@@ -543,7 +540,7 @@ export default function App() {
       saveQueueRef.current = saveQueueRef.current.then(saveLatest, saveLatest);
     }, 150);
     return () => window.clearTimeout(timer);
-  }, [recipes, plans, lockedDays, items, userId, loaded, loadFailed]);
+  }, [recipes, plans, lockedDays, items, drugstoreItems, userId, loaded, loadFailed]);
 
   useEffect(() => {
     if (!loaded || loadFailed) return;
@@ -592,8 +589,14 @@ export default function App() {
   const recipeFilters = ['Alle', 'schnell', 'mittel', 'lang'];
   const visibleRecipes = recipes.filter(recipe => normalizeSearch([recipe.name, ...recipe.ingredients.flatMap(([name, amount]) => [name, amount])].join(' ')).includes(normalizedQuery) && (recipeFilter === 'Alle' || timeLevels[timeLevelOf(recipe.time)] === recipeFilter));
   const currentWeekItems = items;
+  const visibleShoppingItems = currentWeekItems.map((item, index) => ({ item, index })).filter(({ item }) => !shoppingMode || !item.done);
+  const shoppingGroups = [...shoppingCategoryOrder, ...new Set(visibleShoppingItems.map(({ item }) => item.cat || 'Sonstiges'))]
+    .filter((category, index, categories) => categories.indexOf(category) === index)
+    .map(category => ({ category, items: visibleShoppingItems.filter(({ item }) => (item.cat || 'Sonstiges') === category) }))
+    .filter(group => group.items.length);
+  const visibleDrugstoreItems = drugstoreItems.map((item, index) => ({ item, index })).filter(({ item }) => !shoppingMode || !item.done);
   const userInitial = (displayName.trim().charAt(0) || session?.user.email?.trim().charAt(0) || '?').toLocaleUpperCase('de-DE');
-  const title = view === 'plan' ? 'WOCHENPLAN' : view === 'recipes' ? 'KOCHBUCH' : view === 'inspiration' ? 'Inspiration' : 'EINKAUFSLISTE';
+  const title = view === 'plan' ? 'WOCHENPLAN' : view === 'recipes' ? 'KOCHBUCH' : 'EINKAUFSLISTE';
   const dragPicker = useMemo(() => dragAnchor ? arcLayout(dragAnchor, dayNames.length) : null, [dragAnchor]);
   const pickerDayAt = (x: number, y: number) => dragPicker ? nearestArcItem(dragPicker, x, y) : null;
 
@@ -894,6 +897,17 @@ export default function App() {
   const removeItem = (index: number) => setItems(previous => previous.filter((item, i) => i !== index || item.auto));
   // Rezeptzutaten kommen aus dem Wochenplan und bleiben; nur eigene Einträge werden entfernt.
   const clearDoneItems = () => setItems(previous => previous.filter(item => item.auto || !item.done));
+  const addDrugstoreItem = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    const name = newDrugstoreItem.trim();
+    if (!name) return;
+    const key = `drugstore:${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+    setDrugstoreItems(previous => [...previous, { name, done: false, key }]);
+    setNewDrugstoreItem('');
+  };
+  const toggleDrugstoreItem = (index: number) => setDrugstoreItems(previous => previous.map((item, i) => i === index ? { ...item, done: !item.done } : item));
+  const removeDrugstoreItem = (index: number) => setDrugstoreItems(previous => previous.filter((_, i) => i !== index));
+  const clearDoneDrugstoreItems = () => setDrugstoreItems(previous => previous.filter(item => !item.done));
   const changeWeek = (direction: 1 | -1) => {
     setWeekDirection(direction);
     setWeekOffset(value => value + direction);
@@ -1070,8 +1084,8 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><BrandLogo /></div>
       <nav className="nav">
-        {(['plan', 'recipes', 'inspiration', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={view === id ? 'active' : ''} onClick={() => { if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}>
-          <span className="ico"><NavIcon view={id} /></span><span className="nav-label">{['Wochenplan', 'Kochbuch', 'Inspiration', 'Einkaufsliste'][index]}</span>
+        {(['plan', 'recipes', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={view === id ? 'active' : ''} onClick={() => { if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}>
+          <span className="ico"><NavIcon view={id} /></span><span className="nav-label">{['Wochenplan', 'Kochbuch', 'Einkaufsliste'][index]}</span>
         </button>)}
       </nav>
       <div className="household"><div className="avatar">{session ? userInitial : 'M'}</div><div><b>Unser Zuhause</b><small>Mit euch geteilt</small></div></div>
@@ -1129,21 +1143,27 @@ export default function App() {
         </article>) : <div className="empty">Keine passenden Rezepte gefunden.</div>}</div>
       </section>}
 
-      {view === 'inspiration' && <section className="view visible inspiration-view"><InspirationGrid recipes={recipes} onSelect={openRecipe} /></section>}
-
-      {view === 'shopping' && <section className="shopping-list">
-        <header className="shopping-header"><div><p>Diese Woche</p><h2>Aktueller Wocheneinkauf</h2></div><div className="shopping-header-actions"><button type="button" className="shopping-share" onClick={() => setReceiptOpen(true)} aria-label="Einkaufsliste teilen" aria-haspopup="dialog"><ShareIcon /></button><span className="shopping-count"><b>{currentWeekItems.filter(item => item.done).length}</b> / {currentWeekItems.length}</span></div></header>
-        <div className="shopping-progress" aria-label={`${currentWeekItems.filter(item => item.done).length} von ${currentWeekItems.length} erledigt`}><i style={{ width: `${currentWeekItems.length ? currentWeekItems.filter(item => item.done).length / currentWeekItems.length * 100 : 0}%` }} /></div>
-        {currentWeekItems.length ? <div className="shopping-groups">{[...new Set(currentWeekItems.map(item => item.cat || 'Sonstiges'))].map(category => <section className="shopping-group" key={category}>
-          <h3>{category}</h3><div className="shopping-group-items">{currentWeekItems.map((item, index) => item.cat === category || (!item.cat && category === 'Sonstiges') ? <label className={`shopping-item${item.done ? ' done' : ''}`} key={`${item.key || item.name}-${index}`}>
+      {view === 'shopping' && <section className={`shopping-list${shoppingMode ? ' is-shopping-mode' : ''}`}>
+        <header className="shopping-header"><div><p>{shoppingMode ? 'Einkaufsmodus' : 'Diese Woche'}</p><h2>{shoppingMode ? 'Noch zu besorgen' : 'Aktueller Wocheneinkauf'}</h2></div><div className="shopping-header-actions"><button type="button" className={`shopping-mode-toggle${shoppingMode ? ' is-active' : ''}`} aria-pressed={shoppingMode} onClick={() => setShoppingMode(active => !active)}>{shoppingMode ? 'Alle anzeigen' : 'Einkaufsmodus'}</button><button type="button" className="shopping-share" onClick={() => setReceiptOpen(true)} aria-label="Einkaufsliste teilen" aria-haspopup="dialog"><ShareIcon /></button><span className="shopping-count"><b>{shoppingMode ? visibleShoppingItems.length : currentWeekItems.filter(item => item.done).length}</b> / {currentWeekItems.length}</span></div></header>
+        {!shoppingMode && <div className="shopping-progress" aria-label={`${currentWeekItems.filter(item => item.done).length} von ${currentWeekItems.length} erledigt`}><i style={{ width: `${currentWeekItems.length ? currentWeekItems.filter(item => item.done).length / currentWeekItems.length * 100 : 0}%` }} /></div>}
+        {shoppingGroups.length ? <div className="shopping-groups">{shoppingGroups.map(group => <section className="shopping-group" key={group.category}>
+          <h3>{group.category}</h3><div className="shopping-group-items">{group.items.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}`} key={`${item.key || item.name}-${index}`}>
             <input type="checkbox" checked={item.done} onChange={() => toggleItem(index)} /><span className="shopping-item-name">{item.name}</span><span className="shopping-item-qty">{item.qty || ''}</span>{!item.auto && <button type="button" className="shopping-item-remove" aria-label={`${item.name} entfernen`} onClick={event => { event.preventDefault(); removeItem(index); }}><WeekActionIcon action="remove" /></button>}
-          </label> : null)}</div>
-        </section>)}</div> : null}
-        {currentWeekItems.some(item => !item.auto && item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneItems}>Erledigte eigene Einträge entfernen</button>}
-        <form className="shopping-add" onSubmit={addShoppingItem}><input aria-label="Manuell hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} placeholder="Manuell hinzufügen" /><button type="submit" aria-label="Manuell hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
+          </label>)}</div>
+        </section>)}</div> : shoppingMode && currentWeekItems.length ? <p className="shopping-empty">Alles erledigt.</p> : null}
+        {!shoppingMode && currentWeekItems.some(item => !item.auto && item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneItems}>Erledigte eigene Einträge entfernen</button>}
+        <form className="shopping-add" onSubmit={addShoppingItem}><input aria-label="Zutaten hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} placeholder="Zutaten hinzufügen" /><button type="submit" aria-label="Zutaten hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
+        <section className="drugstore-list" aria-labelledby="drugstore-list-title">
+          <header className="shopping-header"><div><h2 id="drugstore-list-title">Drogerieliste</h2></div><span className="shopping-count"><b>{drugstoreItems.filter(item => item.done).length}</b> / {drugstoreItems.length}</span></header>
+          {visibleDrugstoreItems.length ? <div className="shopping-group-items">{visibleDrugstoreItems.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}`} key={item.key || `${item.name}-${index}`}>
+            <input type="checkbox" checked={item.done} onChange={() => toggleDrugstoreItem(index)} /><span className="shopping-item-name">{item.name}</span><button type="button" className="shopping-item-remove" aria-label={`${item.name} entfernen`} onClick={event => { event.preventDefault(); removeDrugstoreItem(index); }}><WeekActionIcon action="remove" /></button>
+          </label>)}</div> : <p className="shopping-empty">{shoppingMode && drugstoreItems.length ? 'Alles erledigt.' : 'Noch leer…'}</p>}
+          {!shoppingMode && drugstoreItems.some(item => item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneDrugstoreItems}>Erledigte Einträge entfernen</button>}
+          <form className="shopping-add" onSubmit={addDrugstoreItem}><input aria-label="Drogerieartikel hinzufügen" value={newDrugstoreItem} onChange={event => setNewDrugstoreItem(event.target.value)} placeholder="Drogerieartikel hinzufügen" /><button type="submit" aria-label="Drogerieartikel hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
+        </section>
       </section>}
     </main>
-    <nav className="mobile-nav" onPointerDown={startDockSwipe} onPointerUp={finishDockSwipe} onPointerCancel={() => { dockSwipeStartRef.current = null; }} onPointerMove={handleDockPointerMove} onPointerLeave={resetDockPointer}>{(['plan', 'recipes', 'inspiration', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={`mobile-nav-item${view === id ? ' active' : ''}`} onClick={() => { if (dockSwipeConsumedRef.current) { dockSwipeConsumedRef.current = false; return; } if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}><b className="dock-icon"><NavIcon view={id} /></b>{['Woche', 'Kochbuch', 'Inspiration', 'Liste'][index]}</button>)}</nav>
+    <nav className="mobile-nav" onPointerDown={startDockSwipe} onPointerUp={finishDockSwipe} onPointerCancel={() => { dockSwipeStartRef.current = null; }} onPointerMove={handleDockPointerMove} onPointerLeave={resetDockPointer}>{(['plan', 'recipes', 'shopping'] as const).map((id, index) => <button key={id} data-view={id} className={`mobile-nav-item${view === id ? ' active' : ''}`} onClick={() => { if (dockSwipeConsumedRef.current) { dockSwipeConsumedRef.current = false; return; } if (id === 'plan') openCurrentWeek(); else { setView(id); setTargetDay(null); } }}><b className="dock-icon"><NavIcon view={id} /></b>{['Woche', 'Kochbuch', 'Liste'][index]}</button>)}</nav>
 
     {receiptOpen && <div className="receipt-backdrop" role="presentation" onClick={() => setReceiptOpen(false)}><section className="receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-title" onClick={event => event.stopPropagation()}>
       <div className="receipt-printer" aria-hidden="true"><span /><i /><span /></div>
