@@ -809,6 +809,23 @@ body{font-size:16px;font-weight:450;letter-spacing:-.012em}
 :is(.item,.shopping-group-item,.ingredient,.recipe-copy p,.mealinfo p){font-weight:560}
 .brand-wordmark{font-size:29px;font-weight:800!important;letter-spacing:-.075em}
 
+/* Empty state for a new weekly shopping list. */
+.shopping-empty-state{display:grid;justify-items:center;gap:4px;padding:20px 12px 16px;text-align:center}
+.shopping-empty-illustration{display:block;width:min(196px,62vw);height:auto;margin:0 0 2px;overflow:visible}
+.shopping-empty-shadow{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.shopping-empty-sprig{fill:none;stroke:var(--green);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.shopping-empty-lemon{fill:var(--lime)}
+.shopping-empty-bag{fill:var(--surface);stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.shopping-empty-handle{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.shopping-empty-receipt{fill:var(--blue2);stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
+.shopping-empty-receipt-lines{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}
+.shopping-empty-bottle{fill:var(--blue);stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
+.shopping-empty-bowl{fill:var(--lime);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.shopping-empty-bowl-line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.shopping-empty-state p{margin:0;color:var(--ink);font-size:16px;font-weight:700;letter-spacing:-.025em}
+.shopping-empty-state span{max-width:260px;color:var(--muted);font-size:13px;font-weight:500;line-height:1.4}
+@media(max-width:600px){.shopping-empty-state{padding:15px 8px 12px}.shopping-empty-illustration{width:172px}.shopping-empty-state p{font-size:15px}}
+
 /* Kochbuch-Kacheln: das Foto steht für sich, Titel und Zutaten bleiben klar lesbar darunter. */
 .recipe-layout-card .recipe-card-reveal{
   height:auto;
@@ -856,3 +873,23 @@ body{font-size:16px;font-weight:450;letter-spacing:-.012em}
   .recipe-layout-card .recipe-card-reveal-copy h3{font-size:16px}
   .recipe-layout-card .recipe-card-reveal-copy p{font-size:12px}
 }
+
+/* A shared, gently recessed surface for every editable text field. */
+:is(input:not([type="checkbox"]):not([type="file"]):not([type="range"]),textarea,select){
+  background:var(--surface-secondary)!important;
+  border:1px solid transparent!important;
+  border-radius:14px!important;
+  color:var(--ink)!important;
+  box-shadow:none!important;
+}
+:is(input:not([type="checkbox"]):not([type="file"]):not([type="range"]),textarea,select)::placeholder{color:color-mix(in srgb,var(--muted) 78%,transparent)!important;opacity:1}
+:is(input:not([type="checkbox"]):not([type="file"]):not([type="range"]),textarea,select):focus{
+  border-color:color-mix(in srgb,var(--blue) 32%,transparent)!important;
+  background:var(--surface-secondary)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 14%,transparent)!important;
+  outline:0;
+}
+.recipe-search{border:1px solid transparent!important;background:var(--surface-secondary)!important;box-shadow:none!important}
+.recipe-search:focus-within{border-color:color-mix(in srgb,var(--blue) 32%,transparent)!important;background:var(--surface-secondary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 14%,transparent)!important}
+.login-panel .auth-form input{height:48px;padding:0 14px;border-radius:14px!important}
+.recipe-editor-detail-head .recipe-name-input{padding-inline:14px!important}

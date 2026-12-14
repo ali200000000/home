@@ -47,6 +47,18 @@ const SearchIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="
 const ShareIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.25 10v8.1a2.65 2.65 0 0 0 2.65 2.65h4.2a2.65 2.65 0 0 0 2.65-2.65V10" /><path d="M12 14.25V3.5M8.55 6.95 12 3.5l3.45 3.45" /></svg>;
 const PhotoIcon = () => <svg className="camera-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>;
 const DiceIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h13l2.5 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-12l2.5-4Z"/><path d="M3.5 7.5h17M10 5.5h4"/><circle cx="7.5" cy="16.5" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/><circle cx="16.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="16.5" cy="15.5" r=".8" fill="currentColor"/></svg>;
+const EmptyShoppingIllustration = () => <svg className="shopping-empty-illustration" viewBox="0 0 240 164" aria-hidden="true" focusable="false">
+  <ellipse className="shopping-empty-shadow" cx="120" cy="143" rx="74" ry="9" />
+  <path className="shopping-empty-sprig" d="M51 113c-14-8-18-23-12-35 13 5 20 17 17 30M49 96c-8-5-15-4-21 2 7 7 15 8 23 4" />
+  <circle className="shopping-empty-lemon" cx="68" cy="97" r="13" />
+  <path className="shopping-empty-bag" d="M80 69h80l-7 68H87z" />
+  <path className="shopping-empty-handle" d="M103 72V58a17 17 0 0 1 34 0v14" />
+  <path className="shopping-empty-receipt" d="M129 38h34v54l-5-4-5 4-5-4-5 4-5-4-5 4z" />
+  <path className="shopping-empty-receipt-lines" d="M138 54h16M138 64h16M138 74h10" />
+  <path className="shopping-empty-bottle" d="M171 74h19l4 59h-27zM176 61h10v13h-10z" />
+  <path className="shopping-empty-bowl" d="M96 100h42c-2 20-12 29-21 29s-19-9-21-29Z" />
+  <path className="shopping-empty-bowl-line" d="M92 97h50" />
+</svg>;
 // Ab dieser Strecke löst das seitliche Ziehen einer Tageskachel die Aktion aus.
 const DAY_SWIPE_TRIGGER = 96;
 const scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -1150,7 +1162,7 @@ export default function App() {
           <h3>{group.category}</h3><div className="shopping-group-items">{group.items.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}`} key={`${item.key || item.name}-${index}`}>
             <input type="checkbox" checked={item.done} onChange={() => toggleItem(index)} /><span className="shopping-item-name">{item.name}</span><span className="shopping-item-qty">{item.qty || ''}</span>{!item.auto && <button type="button" className="shopping-item-remove" aria-label={`${item.name} entfernen`} onClick={event => { event.preventDefault(); removeItem(index); }}><WeekActionIcon action="remove" /></button>}
           </label>)}</div>
-        </section>)}</div> : shoppingMode && currentWeekItems.length ? <p className="shopping-empty">Alles erledigt.</p> : null}
+        </section>)}</div> : shoppingMode && currentWeekItems.length ? <p className="shopping-empty">Alles erledigt.</p> : !shoppingMode ? <div className="shopping-empty-state"><EmptyShoppingIllustration /><p>Deine Liste ist noch leer.</p><span>Füge Zutaten hinzu, damit ihr nichts vergesst.</span></div> : null}
         {!shoppingMode && currentWeekItems.some(item => !item.auto && item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneItems}>Erledigte eigene Einträge entfernen</button>}
         <form className="shopping-add" onSubmit={addShoppingItem}><input aria-label="Zutaten hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} placeholder="Zutaten hinzufügen" /><button type="submit" aria-label="Zutaten hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
         <section className="drugstore-list" aria-labelledby="drugstore-list-title">
