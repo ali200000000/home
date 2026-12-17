@@ -7,7 +7,7 @@
         { "name": "AMAZON.HelpIntent", "samples": [] },
         { "name": "AMAZON.StopIntent", "samples": [] },
         { "name": "AMAZON.FallbackIntent", "samples": [] },
-        { "name": "AddShoppingItemIntent", "slots": [{ "name": "item", "type": "AMAZON.SearchQuery" }], "samples": ["schreib {item} auf die einkaufsliste", "füge {item} zur einkaufsliste hinzu", "setze {item} auf die einkaufsliste"] }
+        { "name": "AddShoppingItemIntent", "slots": [{ "name": "item", "type": "AMAZON.SearchQuery" }], "samples": ["schreib {item} auf die einkaufsliste", "füge {item} auf die einkaufsliste", "füge {item} zur einkaufsliste hinzu", "setze {item} auf die einkaufsliste"] }
       ],
       "types": []
     }
