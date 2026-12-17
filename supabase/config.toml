@@ -1,0 +1,11 @@
+project_id = "your-project-ref"
+
+# Alexa kann keine Supabase-User-JWT mitsenden. Die Funktion authentifiziert
+# deshalb jede Anfrage selbst über die Alexa-Signatur und den OAuth-Token.
+[functions.alexa-skill]
+verify_jwt = false
+
+# OAuth-Endpunkte werden durch ihre jeweiligen Flows geschützt (Login,
+# Client-Secret und PKCE) und müssen daher öffentlich erreichbar sein.
+[functions.alexa-oauth]
+verify_jwt = false

@@ -70,3 +70,7 @@ Der Workflow ermittelt den Repository-Namen automatisch als Vite-Basispfad. Eine
 - `.github/workflows/deploy.yml` — GitHub-Pages-Build und Veröffentlichung
 
 Ohne Supabase-Konfiguration startet die App weiterhin im lokalen Browser-Speichermodus. Für gemeinsame Speicherung müssen Supabase-Projekt, Mitgliedschaften und die beiden GitHub-Variablen eingerichtet sein.
+
+## Alexa (optional)
+
+Eine private deutsche Alexa-Custom-Skill für Einkaufsliste und Wochenplan ist vorbereitet. Die vollständige Einrichtung inklusive OAuth Account Linking, Supabase Edge Functions und Testphrasen steht in [docs/alexa.md](docs/alexa.md). Dafür werden zusätzlich ein Amazon-Developer-Konto und die Zugangsdaten zum vorhandenen Supabase-Projekt benötigt.
