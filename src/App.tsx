@@ -16,6 +16,7 @@ type Recipe = {
 type Item = { name: string; done: boolean; qty?: string; cat?: string; auto?: boolean; key?: string };
 type ModalMode = 'view' | 'edit' | 'new' | null;
 type AppTheme = 'light' | 'dark' | 'draft';
+const isPreview = import.meta.env.DEV;
 
 const defaults: Recipe[] = [
   { id: 1, name: 'Zitronen-Ricotta-Pasta', emoji: '', color: '#b5c5e8', time: '25 min', tag: 'Vegetarisch', ingredients: [['Pasta', '300 g'], ['Ricotta', '150 g'], ['Zitrone', '1 Stück'], ['Babyspinat', '100 g'], ['Parmesan', '50 g']] },
@@ -60,6 +61,7 @@ const PencilIcon = () => <svg className="pencil-icon" viewBox="0 0 40 40" aria-h
 const WeekActionIcon = ({ action }: { action: 'add' | 'remove' }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={action === 'add' ? 'M12 5v14M5 12h14' : 'm7 7 10 10M17 7 7 17'} /></svg>;
 const SearchIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="5.8" /><path d="m15.2 15.2 4 4" /></svg>;
 const ShareIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.25 10v8.1a2.65 2.65 0 0 0 2.65 2.65h4.2a2.65 2.65 0 0 0 2.65-2.65V10" /><path d="M12 14.25V3.5M8.55 6.95 12 3.5l3.45 3.45" /></svg>;
+const TrashIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M9.25 4.5h5.5M8 7.5l.7 11h6.6l.7-11M10 11v4.5M14 11v4.5" /></svg>;
 const PhotoIcon = () => <svg className="camera-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>;
 const DiceIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h13l2.5 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-12l2.5-4Z"/><path d="M3.5 7.5h17M10 5.5h4"/><circle cx="7.5" cy="16.5" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/><circle cx="16.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="16.5" cy="15.5" r=".8" fill="currentColor"/></svg>;
 const EmptyShoppingIllustration = () => <svg className="shopping-empty-illustration" viewBox="0 0 240 164" aria-hidden="true" focusable="false">
@@ -257,9 +259,13 @@ export default function App() {
     localStorage.setItem('tellerTheme', theme);
   }, [theme]);
   const [newItem, setNewItem] = useState('');
+  const [shoppingAddEditing, setShoppingAddEditing] = useState(false);
+  const [latestShoppingItemKey, setLatestShoppingItemKey] = useState<string | null>(null);
+  const shoppingAddInputRef = useRef<HTMLInputElement>(null);
   const [newDrugstoreItem, setNewDrugstoreItem] = useState('');
-  const [shoppingMode, setShoppingMode] = useState(() => initial('tellerShoppingMode', false));
-  useEffect(() => { localStorage.setItem('tellerShoppingMode', JSON.stringify(shoppingMode)); }, [shoppingMode]);
+  const [drugstoreAddEditing, setDrugstoreAddEditing] = useState(false);
+  const [latestDrugstoreItemKey, setLatestDrugstoreItemKey] = useState<string | null>(null);
+  const drugstoreAddInputRef = useRef<HTMLInputElement>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [weekOffset, setWeekOffset] = useState(0);
   const [weekDirection, setWeekDirection] = useState<1 | -1>(1);
@@ -535,6 +541,8 @@ export default function App() {
     const snapshot: SharedAppData = { recipes, plans, lockedDays, items, drugstoreItems };
     const serialized = JSON.stringify(snapshot);
     currentDataRef.current = serialized;
+    // Die lokale Vite-Vorschau darf nie die gemeinsame, veröffentlichte Liste überschreiben.
+    if (isPreview) return;
     const client = supabase;
     if (!client || !userId) {
       localStorage.setItem('tellerRecipes', JSON.stringify(recipes));
@@ -617,12 +625,13 @@ export default function App() {
   const recipeFilters = ['Alle', 'schnell', 'mittel', 'lang'];
   const visibleRecipes = recipes.filter(recipe => normalizeSearch([recipe.name, ...recipe.ingredients.flatMap(([name, amount]) => [name, amount])].join(' ')).includes(normalizedQuery) && (recipeFilter === 'Alle' || timeLevels[timeLevelOf(recipe.time)] === recipeFilter));
   const currentWeekItems = items;
-  const visibleShoppingItems = currentWeekItems.map((item, index) => ({ item, index })).filter(({ item }) => !shoppingMode || !item.done);
+  const doneItemCount = currentWeekItems.filter(item => item.done).length;
+  const visibleShoppingItems = currentWeekItems.map((item, index) => ({ item, index }));
   const shoppingGroups = [...shoppingCategoryOrder, ...new Set(visibleShoppingItems.map(({ item }) => item.cat || 'Sonstiges'))]
     .filter((category, index, categories) => categories.indexOf(category) === index)
     .map(category => ({ category, items: visibleShoppingItems.filter(({ item }) => (item.cat || 'Sonstiges') === category) }))
     .filter(group => group.items.length);
-  const visibleDrugstoreItems = drugstoreItems.map((item, index) => ({ item, index })).filter(({ item }) => !shoppingMode || !item.done);
+  const visibleDrugstoreItems = drugstoreItems.map((item, index) => ({ item, index }));
   const userInitial = (displayName.trim().charAt(0) || session?.user.email?.trim().charAt(0) || '?').toLocaleUpperCase('de-DE');
   const title = view === 'plan' ? 'WOCHENPLAN' : view === 'recipes' ? 'KOCHBUCH' : 'EINKAUFSLISTE';
   const dragPicker = useMemo(() => dragAnchor ? arcLayout(dragAnchor, dayNames.length) : null, [dragAnchor]);
@@ -916,22 +925,49 @@ export default function App() {
   const addShoppingItem = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
     const name = newItem.trim();
-    if (!name) return;
+    if (!name) {
+      setShoppingAddEditing(false);
+      return;
+    }
     const key = `manual:${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
     setItems(previous => [...previous, { name, done: false, cat: categoryFor(name), auto: false, key }]);
+    setLatestShoppingItemKey(key);
     setNewItem('');
+    setShoppingAddEditing(true);
+    requestAnimationFrame(() => shoppingAddInputRef.current?.focus());
+  };
+  const openShoppingAdd = () => {
+    setShoppingAddEditing(true);
+    requestAnimationFrame(() => shoppingAddInputRef.current?.focus());
+  };
+  const handleShoppingAddTrigger = () => {
+    if (shoppingAddEditing && newItem.trim()) { addShoppingItem(); return; }
+    openShoppingAdd();
   };
   const toggleItem = (index: number) => setItems(previous => previous.map((item, i) => i === index ? { ...item, done: !item.done } : item));
   const removeItem = (index: number) => setItems(previous => previous.filter((item, i) => i !== index || item.auto));
-  // Rezeptzutaten kommen aus dem Wochenplan und bleiben; nur eigene Einträge werden entfernt.
-  const clearDoneItems = () => setItems(previous => previous.filter(item => item.auto || !item.done));
+  const clearDoneItems = () => setItems(previous => previous.filter(item => !item.done));
   const addDrugstoreItem = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
     const name = newDrugstoreItem.trim();
-    if (!name) return;
+    if (!name) {
+      setDrugstoreAddEditing(false);
+      return;
+    }
     const key = `drugstore:${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
     setDrugstoreItems(previous => [...previous, { name, done: false, key }]);
+    setLatestDrugstoreItemKey(key);
     setNewDrugstoreItem('');
+    setDrugstoreAddEditing(true);
+    requestAnimationFrame(() => drugstoreAddInputRef.current?.focus());
+  };
+  const openDrugstoreAdd = () => {
+    setDrugstoreAddEditing(true);
+    requestAnimationFrame(() => drugstoreAddInputRef.current?.focus());
+  };
+  const handleDrugstoreAddTrigger = () => {
+    if (drugstoreAddEditing && newDrugstoreItem.trim()) { addDrugstoreItem(); return; }
+    openDrugstoreAdd();
   };
   const toggleDrugstoreItem = (index: number) => setDrugstoreItems(previous => previous.map((item, i) => i === index ? { ...item, done: !item.done } : item));
   const removeDrugstoreItem = (index: number) => setDrugstoreItems(previous => previous.filter((_, i) => i !== index));
@@ -1176,23 +1212,28 @@ export default function App() {
         </article>) : <div className="empty">Keine passenden Rezepte gefunden.</div>}</div>
       </section>}
 
-      {view === 'shopping' && <section className={`shopping-list${shoppingMode ? ' is-shopping-mode' : ''}`}>
-        <header className="shopping-header"><div>{shoppingMode && <p>Einkaufsmodus</p>}<h2>{shoppingMode ? 'Noch zu besorgen' : 'Aktueller Wocheneinkauf'}</h2></div><div className="shopping-header-actions"><button type="button" className={`shopping-mode-toggle${shoppingMode ? ' is-active' : ''}`} aria-pressed={shoppingMode} onClick={() => setShoppingMode(active => !active)}>{shoppingMode ? 'Alle anzeigen' : 'Einkaufsmodus'}</button><button type="button" className="shopping-share" onClick={() => setReceiptOpen(true)} aria-label="Einkaufsliste teilen" aria-haspopup="dialog"><ShareIcon /></button><span className="shopping-count"><b>{shoppingMode ? visibleShoppingItems.length : currentWeekItems.filter(item => item.done).length}</b> / {currentWeekItems.length}</span></div></header>
-        {!shoppingMode && <div className="shopping-progress" aria-label={`${currentWeekItems.filter(item => item.done).length} von ${currentWeekItems.length} erledigt`}><i style={{ width: `${currentWeekItems.length ? currentWeekItems.filter(item => item.done).length / currentWeekItems.length * 100 : 0}%` }} /></div>}
+      {view === 'shopping' && <section className="shopping-list">
+        <header className="shopping-header"><div><h2>Aktueller Wocheneinkauf</h2></div><div className="shopping-header-actions"><button type="button" className="shopping-clear-items" onClick={clearDoneItems} disabled={!doneItemCount} aria-label="Alle erledigten Einträge löschen" title="Alle erledigten Einträge löschen"><TrashIcon /></button><button type="button" className="shopping-share" onClick={() => setReceiptOpen(true)} aria-label="Einkaufsliste teilen" aria-haspopup="dialog"><ShareIcon /></button><span className="shopping-count"><b>{doneItemCount}</b> / {currentWeekItems.length}</span></div></header>
+        <div className="shopping-progress" aria-label={`${doneItemCount} von ${currentWeekItems.length} erledigt`}><i style={{ width: `${currentWeekItems.length ? doneItemCount / currentWeekItems.length * 100 : 0}%` }} /></div>
         {shoppingGroups.length ? <div className="shopping-groups">{shoppingGroups.map(group => <section className="shopping-group" key={group.category}>
-          <h3>{group.category}</h3><div className="shopping-group-items">{group.items.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}`} key={`${item.key || item.name}-${index}`}>
+          <h3>{group.category}</h3><div className="shopping-group-items">{group.items.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}${item.key === latestShoppingItemKey ? ' is-new' : ''}`} key={`${item.key || item.name}-${index}`}>
             <input type="checkbox" checked={item.done} onChange={() => toggleItem(index)} /><span className="shopping-item-name">{item.name}</span><span className="shopping-item-qty">{item.qty || ''}</span>{!item.auto && <button type="button" className="shopping-item-remove" aria-label={`${item.name} entfernen`} onClick={event => { event.preventDefault(); removeItem(index); }}><WeekActionIcon action="remove" /></button>}
           </label>)}</div>
-        </section>)}</div> : shoppingMode && currentWeekItems.length ? <p className="shopping-empty">Alles erledigt.</p> : !shoppingMode ? <div className="shopping-empty-state"><EmptyShoppingIllustration /><p>Deine Liste ist noch leer.</p><span>Füge Zutaten hinzu, damit ihr nichts vergesst.</span></div> : null}
-        {!shoppingMode && currentWeekItems.some(item => !item.auto && item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneItems}>Erledigte eigene Einträge entfernen</button>}
-        <form className="shopping-add" onSubmit={addShoppingItem}><input aria-label="Zutaten hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} placeholder="Zutaten hinzufügen" /><button type="submit" aria-label="Zutaten hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
+        </section>)}</div> : <div className="shopping-empty-state"><EmptyShoppingIllustration /><p>Deine Liste ist noch leer.</p><span>Füge Zutaten hinzu, damit ihr nichts vergesst.</span></div>}
+        <form className={`shopping-inline-add${shoppingAddEditing ? ' is-editing' : ''}`} onSubmit={addShoppingItem} onClick={() => { if (!shoppingAddEditing) openShoppingAdd(); }}>
+          <button type="button" className="shopping-inline-add-trigger" aria-label="Artikel hinzufügen" onClick={handleShoppingAddTrigger}><WeekActionIcon action="add" /></button>
+          <div className="shopping-inline-add-copy">{shoppingAddEditing ? <input ref={shoppingAddInputRef} aria-label="Artikel hinzufügen" value={newItem} onChange={event => setNewItem(event.target.value)} onBlur={() => { if (!newItem.trim()) setShoppingAddEditing(false); }} onKeyDown={event => { if (event.key === 'Escape') { setNewItem(''); setShoppingAddEditing(false); event.currentTarget.blur(); } }} placeholder="Artikel hinzufügen" /> : <span>Artikel hinzufügen</span>}</div>
+        </form>
         <section className="drugstore-list" aria-labelledby="drugstore-list-title">
           <header className="shopping-header"><div><h2 id="drugstore-list-title">Drogerieliste</h2></div><span className="shopping-count"><b>{drugstoreItems.filter(item => item.done).length}</b> / {drugstoreItems.length}</span></header>
-          {visibleDrugstoreItems.length ? <div className="shopping-group-items">{visibleDrugstoreItems.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}`} key={item.key || `${item.name}-${index}`}>
+          {visibleDrugstoreItems.length ? <div className="shopping-group-items">{visibleDrugstoreItems.map(({ item, index }) => <label className={`shopping-item${item.done ? ' done' : ''}${item.key === latestDrugstoreItemKey ? ' is-new' : ''}`} key={item.key || `${item.name}-${index}`}>
             <input type="checkbox" checked={item.done} onChange={() => toggleDrugstoreItem(index)} /><span className="shopping-item-name">{item.name}</span><button type="button" className="shopping-item-remove" aria-label={`${item.name} entfernen`} onClick={event => { event.preventDefault(); removeDrugstoreItem(index); }}><WeekActionIcon action="remove" /></button>
-          </label>)}</div> : <p className="shopping-empty">{shoppingMode && drugstoreItems.length ? 'Alles erledigt.' : 'Noch leer…'}</p>}
-          {!shoppingMode && drugstoreItems.some(item => item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneDrugstoreItems}>Erledigte Einträge entfernen</button>}
-          <form className="shopping-add" onSubmit={addDrugstoreItem}><input aria-label="Drogerieartikel hinzufügen" value={newDrugstoreItem} onChange={event => setNewDrugstoreItem(event.target.value)} placeholder="Drogerieartikel hinzufügen" /><button type="submit" aria-label="Drogerieartikel hinzufügen"><span className="shopping-add-icon" aria-hidden="true" /></button></form>
+          </label>)}</div> : <p className="shopping-empty">Noch leer…</p>}
+          {drugstoreItems.some(item => item.done) && <button type="button" className="shopping-clear-done" onClick={clearDoneDrugstoreItems}>Erledigte Einträge entfernen</button>}
+          <form className={`shopping-inline-add${drugstoreAddEditing ? ' is-editing' : ''}`} onSubmit={addDrugstoreItem} onClick={() => { if (!drugstoreAddEditing) openDrugstoreAdd(); }}>
+            <button type="button" className="shopping-inline-add-trigger" aria-label="Drogerieartikel hinzufügen" onClick={handleDrugstoreAddTrigger}><WeekActionIcon action="add" /></button>
+            <div className="shopping-inline-add-copy">{drugstoreAddEditing ? <input ref={drugstoreAddInputRef} aria-label="Drogerieartikel hinzufügen" value={newDrugstoreItem} onChange={event => setNewDrugstoreItem(event.target.value)} onBlur={() => { if (!newDrugstoreItem.trim()) setDrugstoreAddEditing(false); }} onKeyDown={event => { if (event.key === 'Escape') { setNewDrugstoreItem(''); setDrugstoreAddEditing(false); event.currentTarget.blur(); } }} placeholder="Drogerieartikel hinzufügen" /> : <span>Drogerieartikel hinzufügen</span>}</div>
+          </form>
         </section>
       </section>}
     </main>
