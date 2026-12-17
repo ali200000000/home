@@ -1,7 +1,7 @@
 {
   "manifest": {
     "publishingInformation": {
-      "locales": { "de-DE": { "summary": "Private Sprachsteuerung für Mealy.", "examplePhrases": ["Alexa, öffne mealy", "Alexa, sage mealy, schreib Milch auf die Einkaufsliste"], "name": "Mealy", "description": "Fügt per Sprachbefehl Artikel zur Mealy-Einkaufsliste hinzu.", "smallIconUri": "https://ali200000000.github.io/home/icon-192.png", "largeIconUri": "https://ali200000000.github.io/home/icon-512.png" } },
+      "locales": { "de-DE": { "summary": "Private Sprachsteuerung für Mealy.", "examplePhrases": ["Alexa, öffne Mili Liste", "Alexa, sage Mili Liste, schreib Milch auf die Einkaufsliste"], "name": "Mealy", "description": "Fügt per Sprachbefehl Artikel zur Mealy-Einkaufsliste hinzu.", "smallIconUri": "https://ali200000000.github.io/home/icon-192.png", "largeIconUri": "https://ali200000000.github.io/home/icon-512.png" } },
       "isAvailableWorldwide": false,
       "testingInstructions": "Account Linking mit einem Mealy-Haushaltskonto durchführen und die Beispielphrasen testen.",
       "category": "FOOD_AND_DRINK",

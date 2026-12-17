@@ -39,7 +39,7 @@ Jede Sprachaktion schreibt in denselben Supabase-Stand wie die Web-App. Die Skil
 
 1. Öffne die [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask), erstelle eine **Custom**-Skill mit der Sprache **German (DE)** und wähle ein privates Entwicklerprojekt.
 2. Kopiere die Skill-ID aus dem Skill-Menü. Trage sie oben als `ALEXA_SKILL_ID` ein und führe den `supabase secrets set`-Befehl danach erneut aus.
-3. Unter **Build → Interaction Model → JSON Editor** den Inhalt aus [`alexa/skill-package/interactionModels/custom/de-DE.json`](../alexa/skill-package/interactionModels/custom/de-DE.json) einfügen, speichern und **Build Model** wählen. Falls Amazon den Aufrufnamen `mealy` ablehnt, wähle einen eindeutigeren Namen wie `mealy planer` und passe die Beispielphrasen an.
+3. Unter **Build → Interaction Model → JSON Editor** den Inhalt aus [`alexa/skill-package/interactionModels/custom/de-DE.json`](../alexa/skill-package/interactionModels/custom/de-DE.json) einfügen, speichern und **Build Model** wählen. Der Aufrufname ist `mili liste`; der sichtbare Skillname kann weiterhin „Mealy“ bleiben.
 4. Unter **Build → Endpoint** wähle **HTTPS** und trage ein:
 
    ```text
@@ -64,7 +64,7 @@ Jede Sprachaktion schreibt in denselben Supabase-Stand wie die Web-App. Die Skil
 
 Sage zum Beispiel:
 
-- „Alexa, sag mealy, schreib Hafermilch auf die Einkaufsliste.“
+- „Alexa, sag Mili Liste, schreib Hafermilch auf die Einkaufsliste.“
 
 Nach jedem Befehl sollte der neue Stand direkt in der geöffneten Mealy-Web-App erscheinen. Beim ersten Test kann es einige Sekunden dauern, bis Alexa das gerade gebaute Modell verwendet.
 
