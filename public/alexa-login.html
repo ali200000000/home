@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mealy mit Alexa verbinden</title>
+    <style>
+      :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #20242a; background: #fffdf6; }
+      body { min-height: 100vh; display: grid; place-items: start center; margin: 0; padding: 8vh 20px; box-sizing: border-box; }
+      main { box-sizing: border-box; width: min(440px, 100%); padding: 32px; border: 1px solid #d9d5cc; border-radius: 24px; background: #fff; box-shadow: 0 12px 32px rgba(32, 36, 42, .08); }
+      h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.15; }
+      p { margin: 0; color: #555b64; line-height: 1.5; }
+      label { display: block; margin: 18px 0 6px; font-weight: 650; }
+      input { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #a9adb4; border-radius: 10px; font: inherit; }
+      button { width: 100%; margin-top: 24px; padding: 13px; border: 0; border-radius: 10px; background: #5968ad; color: #fff; font: 700 16px inherit; cursor: pointer; }
+      .error { margin-top: 18px; color: #8d1f1f; background: #fff0ef; padding: 12px; border-radius: 10px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Mealy mit Alexa verbinden</h1>
+      <p>Melde dich mit deinem Mealy-Konto an. Alexa darf danach nur Artikel zu deiner gemeinsamen Einkaufsliste hinzufügen.</p>
+      <form id="login-form" method="post">
+        <label for="email">E-Mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <label for="password">Passwort</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit">Mit Alexa verbinden</button>
+      </form>
+      <p id="error" class="error" hidden>Die Alexa-Verknüpfung ist unvollständig. Bitte schließe die Seite und starte sie noch einmal in der Alexa-App.</p>
+    </main>
+    <script>
+      const endpoint = 'https://fxffbicctbnabgzztipx.supabase.co/functions/v1/alexa-oauth/authorize';
+      const form = document.querySelector('#login-form');
+      const params = new URLSearchParams(window.location.search);
+      const required = ['client_id', 'response_type', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method'];
+
+      if (required.every((key) => params.has(key))) {
+        form.action = endpoint;
+        for (const [key, value] of params) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = value;
+          form.append(input);
+        }
+      } else {
+        form.hidden = true;
+        document.querySelector('#error').hidden = false;
+      }
+    </script>
+  </body>
+</html>
